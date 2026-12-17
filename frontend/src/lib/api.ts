@@ -1,0 +1,164 @@
+export const API_BASE_URL =
+  import.meta.env.VITE_API_URL ?? "/api/v1";
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  status: string;
+  roles: string[];
+  totp_enabled: boolean;
+  display_name: string;
+  promotion_id: string | null;
+  program_id: string | null;
+  preferred_language: string;
+  avatar_path: string | null;
+  notification_preferences: {
+    in_app: boolean;
+    email_announcements: boolean;
+    weekly_digest: boolean;
+  };
+  created_at: string;
+  last_login_at: string | null;
+}
+
+export interface Announcement {
+  id: string;
+  title: string;
+  content: string;
+  category: string;
+  target_scope: string;
+  target_promotion_ids: string[];
+  author_id: string;
+  is_pinned: boolean;
+  status: string;
+  published_at: string;
+  expires_at: string | null;
+  attachment_name: string | null;
+  created_at: string;
+}
+
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  location: string;
+  starts_at: string;
+  ends_at: string;
+  organizer_type: string;
+  organizer_name: string;
+  promotion_id: string | null;
+  created_by: string;
+  created_at: string;
+}
+
+export interface TimetableEntry {
+  id: string;
+  course_code: string;
+  course_title: string;
+  teacher_name: string;
+  room: string;
+  day_of_week: number;
+  start_time: string;
+  end_time: string;
+  promotion_id: string;
+  week_label: string;
+  change_note: string | null;
+  updated_at: string;
+}
+
+export interface PedagogicalResource {
+  id: string;
+  title: string;
+  resource_type: string;
+  course_name: string;
+  promotion_id: string | null;
+  original_filename: string | null;
+  file_size: number | null;
+  external_url: string | null;
+  uploader_id: string;
+  validation_status: string;
+  validated_by: string | null;
+  created_at: string;
+}
+
+export interface Club {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  description: string;
+  manager_id: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface NotificationItem {
+  id: string;
+  notification_type: string;
+  title: string;
+  body: string;
+  link: string | null;
+  is_read: boolean;
+  channel: string;
+  created_at: string;
+}
+
+export interface NotificationList {
+  unread_count: number;
+  items: NotificationItem[];
+}
+
+export interface GlobalSearchResult {
+  announcements: { id: string; title: string; category: string }[];
+  events: { id: string; title: string; location: string }[];
+  resources: { id: string; title: string; course_name: string }[];
+  clubs: { id: string; name: string; slug: string }[];
+}
+
+function getCsrfToken(): string | null {
+  const match = document.cookie.match(/(?:^|;\s*)aris_csrf_token=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+export async function apiFetch<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const method = (init.method ?? "GET").toUpperCase();
+  const isFormData = init.body instanceof FormData;
+  const headers: Record<string, string> = {
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
+    ...(init.headers as Record<string, string> | undefined),
+  };
+
+  if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+    const csrf = getCsrfToken();
+    if (csrf) {
+      headers["X-CSRF-Token"] = csrf;
+    }
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...init,
+    method,
+    credentials: "include",
+    headers,
+  });
+
+  if (!response.ok) {
+    let message = `Erreur (${response.status})`;
+    try {
+      const body = (await response.json()) as { detail?: string };
+      if (body.detail) message = body.detail;
+    } catch {
+      // Conserver le message par défaut
+    }
+    throw new Error(message);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+  return (await response.json()) as T;
+}

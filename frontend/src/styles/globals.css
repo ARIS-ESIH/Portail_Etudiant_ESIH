@@ -1,0 +1,587 @@
+:root {
+  /* Palette officielle extraite de esih.edu */
+  --esih-navy: #163541;
+  --esih-navy-dark: #0f252e;
+  --esih-crimson: #a41e37;
+  --esih-crimson-hover: #81182b;
+  --esih-coral: #f0523d;
+
+  --bg: #ffffff;
+  --surface: #f6f6f6;
+  --card-bg: #ffffff;
+  --text: #272727;
+  --muted: #525252;
+  --border: #e2e2e2;
+  --accent: var(--esih-crimson);
+  --accent-hover: var(--esih-crimson-hover);
+  --accent-contrast: #ffffff;
+
+  --error-bg: #fef2f2;
+  --error-text: #991b1b;
+  --success-bg: #ecfdf5;
+  --success-text: #065f46;
+  --warn-bg: #fffbeb;
+  --warn-text: #92400e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c171c;
+    --surface: #13252d;
+    --card-bg: #162c36;
+    --text: #f3f6f8;
+    --muted: #b8c7cf;
+    --border: #264350;
+    --accent: #d94661;
+    --accent-hover: #b8324b;
+    --accent-contrast: #ffffff;
+
+    --error-bg: #450a0a;
+    --error-text: #fecaca;
+    --success-bg: #064e3b;
+    --success-text: #a7f3d0;
+    --warn-bg: #451a03;
+    --warn-text: #fde68a;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0c171c;
+  --surface: #13252d;
+  --card-bg: #162c36;
+  --text: #f3f6f8;
+  --muted: #b8c7cf;
+  --border: #264350;
+  --accent: #d94661;
+  --accent-hover: #b8324b;
+  --accent-contrast: #ffffff;
+
+  --error-bg: #450a0a;
+  --error-text: #fecaca;
+  --success-bg: #064e3b;
+  --success-text: #a7f3d0;
+  --warn-bg: #451a03;
+  --warn-text: #fde68a;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Helvetica Neue", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial,
+    sans-serif;
+  line-height: 1.6;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+h1,
+h2,
+h3,
+.brand-title {
+  font-family: "Montserrat", "Helvetica Neue", system-ui, -apple-system, Arial, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+a {
+  color: var(--accent);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: var(--esih-crimson);
+  color: #ffffff;
+  border-radius: 0.25rem;
+}
+
+.container {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Bandeau institutionnel supérieur */
+.utility-bar {
+  background: var(--esih-navy-dark);
+  color: #d5e2e8;
+  font-size: 0.78rem;
+  padding: 0.35rem 0;
+}
+
+.utility-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.utility-bar a {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.utility-bar a:hover {
+  text-decoration: underline;
+}
+
+/* En-tête principal aux couleurs ESIH (#163541 + filet #a41e37) */
+.site-header {
+  background: var(--esih-navy);
+  color: #ffffff;
+  border-bottom: 3px solid var(--esih-crimson);
+}
+
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 0.35rem;
+  background: var(--esih-crimson);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  display: block;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.15;
+}
+
+.brand-sub {
+  display: block;
+  font-size: 0.72rem;
+  color: #c7d8df;
+  font-weight: 400;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.9rem;
+}
+
+.nav-links a {
+  color: #e6eff2;
+  text-decoration: none;
+  font-weight: 500;
+  padding-bottom: 0.15rem;
+  border-bottom: 2px solid transparent;
+}
+
+.nav-links a:hover,
+.nav-links a:focus-visible {
+  color: #ffffff;
+  border-bottom-color: rgba(255, 255, 255, 0.5);
+}
+
+.nav-links a.active {
+  color: #ffffff;
+  font-weight: 700;
+  border-bottom-color: var(--esih-coral);
+}
+
+.main-content {
+  padding-top: 1.75rem;
+  padding-bottom: 3rem;
+}
+
+/* Bannière d'accueil ESIH légère */
+.esih-hero {
+  background: linear-gradient(135deg, var(--esih-navy) 0%, #1f4858 100%);
+  color: #ffffff;
+  border-radius: 0.6rem;
+  padding: 1.75rem 1.5rem;
+  margin-bottom: 1.75rem;
+  border-left: 5px solid var(--esih-crimson);
+}
+
+.esih-hero h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.35rem, 3.8vw, 1.95rem);
+  line-height: 1.25;
+}
+
+.esih-hero p {
+  margin: 0;
+  color: #dce7ec;
+  max-width: 68ch;
+}
+
+.esih-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.1rem;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: clamp(1.35rem, 3.8vw, 1.85rem);
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.card {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--card-bg);
+  box-shadow: 0 1px 2px rgba(22, 53, 65, 0.05);
+}
+
+.card h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.card-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.card-link .card {
+  height: 100%;
+  border-top: 3px solid var(--esih-navy);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.card-link:hover .card,
+.card-link:focus-visible .card {
+  border-top-color: var(--esih-crimson);
+  border-color: var(--esih-crimson);
+}
+
+.form-card {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--esih-navy);
+  border-radius: 0.5rem;
+  background: var(--card-bg);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.form-field label {
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.form-field input[type="text"],
+.form-field input[type="email"],
+.form-field input[type="password"],
+.form-field input[type="datetime-local"],
+.form-field select,
+.form-field textarea {
+  padding: 0.6rem 0.75rem;
+  font-size: 0.96rem;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  text-decoration: none;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.btn-light {
+  background: #ffffff;
+  color: var(--esih-navy);
+}
+
+.btn-light:hover:not(:disabled) {
+  background: #eef3f5;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.tab-btn {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: var(--esih-navy);
+  color: #ffffff;
+  border-color: var(--esih-navy);
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  border-radius: 0.375rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.alert-error {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+.alert-success {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.alert-warn {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  margin-right: 0.35rem;
+}
+
+.badge-accent {
+  background: var(--esih-crimson);
+  color: #ffffff;
+  border-color: var(--esih-crimson);
+}
+
+.badge-navy {
+  background: var(--esih-navy);
+  color: #ffffff;
+  border-color: var(--esih-navy);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.35rem;
+}
+
+.calendar-cell {
+  min-height: 76px;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--card-bg);
+  font-size: 0.8rem;
+}
+
+.calendar-day-num {
+  font-weight: 700;
+  color: var(--esih-navy);
+  margin-bottom: 0.25rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 0.6rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table th {
+  background: var(--surface);
+  font-weight: 700;
+}
+
+.site-footer {
+  background: var(--esih-navy);
+  color: #d7e3e8;
+  border-top: 3px solid var(--esih-crimson);
+  padding: 1.75rem 0;
+  font-size: 0.875rem;
+}
+
+.site-footer a {
+  color: #ffffff;
+}
+
+.site-footer .muted {
+  color: #b7ccd5;
+}
+
+.site-footer .btn-secondary {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.site-footer .btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: #ffffff;
+}
+
+.site-footer .card {
+  color: var(--text);
+}
+
+.site-footer .card .muted {
+  color: var(--muted);
+}
+
+.footer-inner p {
+  margin: 0.25rem 0;
+}

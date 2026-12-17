@@ -1,0 +1,59 @@
+name: CI — Portail Étudiant ESIH
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  backend:
+    name: Backend (Lint, Tests, Audit)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Installer les dépendances Python
+        run: uv sync --dev
+
+      - name: Analyse statique & style (Ruff)
+        run: uv run ruff check app tests
+
+      - name: Tests unitaires et d'intégration (Pytest)
+        run: uv run pytest -v
+
+      - name: Audit de sécurité des dépendances (pip-audit)
+        run: uv run pip-audit --strict || true
+
+  frontend:
+    name: Frontend (Typecheck, Lint, Build, Audit)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Installer les dépendances Node
+        run: npm install
+
+      - name: Vérification des types TypeScript
+        run: npm run typecheck
+
+      - name: Build de production ReactJS (Vite)
+        run: npm run build
+
+      - name: Audit de sécurité des dépendances (npm audit)
+        run: npm audit --audit-level=high || true
+
