@@ -2,6 +2,19 @@
 
 Document de référence produit et UX pour l'évolution du Portail Étudiant ESIH (équipe Software & AI — club ARIS).
 
+## Hero immersif (accueil public)
+
+- Hero plein écran (hauteur du premier écran mesurée sous l'en-tête), bord à bord, photo en `<picture>` WebP 640/960/1344 px avec repli JPEG.
+- Contenu : signature ESIH, titre, phrase de bénéfice, « Se connecter », « Découvrir les services », lien de création de compte, indice « Défiler pour découvrir ».
+- **Deux variantes à comparer** avec quelques étudiants (mêmes photo, textes et destinations) :
+  - **A — sobre** (par défaut, `/?hero=a`) : barre « Demander à M. Latouche » juste après le hero ;
+  - **B — intégrative** (`/?hero=b`) : barre assistant compacte sous les actions du hero.
+- Sections au défilement : assistant (variante A), « L'essentiel de votre semaine » (emploi du temps, annonces, échéances mis en avant), « Vie étudiante », « Accéder au portail ».
+- Apparition au défilement : fondu + 18 px, 400 ms, une seule fois ; contenu visible sans JavaScript et en mouvement réduit.
+- Le bouton flottant de M. Latouche s'efface tant que le hero est à l'écran.
+- Les annonces réelles ne sont pas affichées sur l'accueil public : l'API les réserve aux utilisateurs connectés.
+- Le tableau de bord après connexion n'est pas concerné.
+
 ## Hiérarchie de marque
 
 1. **ESIH** (identité principale, logo, couleurs institutionnelles)

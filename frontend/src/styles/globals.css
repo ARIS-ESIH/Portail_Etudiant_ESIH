@@ -2286,3 +2286,31 @@ body {
 .section-head h2 {
   font-size: 1.05rem;
 }
+
+/* Très petits écrans (320 px) : l'en-tête mobile tient sur une ligne */
+@media (max-width: 359px) {
+  .container {
+    padding: 0 0.75rem;
+  }
+
+  .header-inner {
+    gap: 0.4rem;
+  }
+
+  .brand {
+    gap: 0.45rem;
+  }
+
+  .brand .esih-crest {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand-text .brand-title {
+    font-size: 0.92rem;
+  }
+
+  .system-actions {
+    gap: 0;
+  }
+}

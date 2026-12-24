@@ -1,7 +1,7 @@
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { AssistantPromptBar } from "@/components/AssistantPromptBar";
 import { openPortalAssistant } from "@/components/AssistantWidget";
-import { LatoucheAvatar } from "@/components/LatoucheAvatar";
 import { EmptyState, ErrorState, SkeletonCards } from "@/components/UiStates";
 import {
   Announcement,
@@ -13,6 +13,7 @@ import {
   UserProfile,
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { PublicHome } from "@/pages/PublicHome";
 import {
   countdownLabel,
   formatHour,
@@ -23,90 +24,6 @@ import {
 } from "@/lib/timetable";
 import "@/styles/timetable.css";
 
-const PUBLIC_SERVICES = [
-  {
-    to: "/emploi-du-temps",
-    tag: "Aujourd'hui",
-    title: "Emploi du temps",
-    description:
-      "Votre prochaine séance, la salle et les changements d'horaire en temps réel pour votre promotion.",
-    cta: "Consulter mes cours",
-    variant: "service-card-featured-navy",
-  },
-  {
-    to: "/annonces",
-    tag: "Officiel · Nouveau",
-    title: "Annonces officielles",
-    description:
-      "Les communiqués vérifiés de la direction ESIH et de vos délégués, filtrés pour votre filière.",
-    cta: "Lire les annonces",
-    variant: "service-card-featured-crimson",
-  },
-  {
-    to: "/calendrier",
-    tag: "Prochains examens",
-    title: "Calendrier académique",
-    description:
-      "Examens, dates limites et événements du campus avec vue mois et export iCal (.ics).",
-    cta: "Voir les échéances",
-    variant: "",
-  },
-  {
-    to: "/ressources",
-    tag: "Récentes",
-    title: "Ressources pédagogiques",
-    description:
-      "Supports de cours, fiches et anciens sujets d'examen validés par les enseignants.",
-    cta: "Explorer la bibliothèque",
-    variant: "",
-  },
-  {
-    to: "/clubs",
-    tag: "Suggestions",
-    title: "Clubs et vie étudiante",
-    description:
-      "Découvrez les clubs actifs (ARIS, Cybersécurité…) et rejoignez la communauté campus.",
-    cta: "Découvrir les clubs",
-    variant: "",
-  },
-  {
-    to: "/recherche",
-    tag: "Raccourci Ctrl+K",
-    title: "Recherche globale",
-    description:
-      "Retrouvez en quelques secondes un cours, une annonce, un examen ou une ressource.",
-    cta: "Lancer une recherche",
-    variant: "",
-  },
-];
-
-function AssistantPromptBar({ placeholder }: { placeholder: string }) {
-  const [question, setQuestion] = useState("");
-
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    openPortalAssistant(question.trim());
-    setQuestion("");
-  }
-
-  return (
-    <form className="assistant-entry-bar" onSubmit={handleSubmit} role="search" aria-label="Demander à M. Latouche, l'assistant du portail">
-      <span className="assistant-entry-icon" aria-hidden="true">
-        <LatoucheAvatar size={32} />
-      </span>
-      <input
-        type="text"
-        value={question}
-        onChange={(e) => setQuestion(e.target.value)}
-        placeholder={placeholder}
-        aria-label="Poser une question à l'assistant du portail"
-      />
-      <button type="submit" className="btn btn-navy">
-        Demander
-      </button>
-    </form>
-  );
-}
 
 function StudentDashboard({ user }: { user: UserProfile }) {
   const [timetable, setTimetable] = useState<TimetableOverview | null>(null);
@@ -523,66 +440,5 @@ export function HomePage() {
     return <StudentDashboard user={user} />;
   }
 
-  return (
-    <div className="public-home">
-      <section className="esih-hero-editorial" aria-labelledby="hero-title">
-        <div className="esih-hero-media">
-          <img
-            src="/images/hero-provisoire-ia.jpg"
-            alt="Illustration provisoire : étudiants travaillant ensemble"
-            className="esih-hero-img"
-            loading="eager"
-          />
-          <div className="esih-hero-overlay" aria-hidden="true" />
-        </div>
-
-        <div className="esih-hero-content">
-          <span className="hero-eyebrow">École Supérieure d&apos;Infotronique d&apos;Haïti</span>
-          <h1 id="hero-title">Votre vie académique, au même endroit.</h1>
-          <p className="hero-lead">
-            Consultez vos cours, annonces, examens et ressources directement depuis votre espace
-            ESIH.
-          </p>
-          <div className="esih-hero-actions">
-            <Link to="/connexion" className="btn">
-              Se connecter avec son compte ESIH
-            </Link>
-            <Link to="/inscription" className="btn btn-light">
-              Créer un compte étudiant
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="home-assistant-strip" aria-label="Accès rapide à l'assistant du portail">
-        <AssistantPromptBar placeholder="Demander à M. Latouche (ex. Quels sont les clubs actifs à l'ESIH ?)" />
-      </section>
-
-      <section aria-labelledby="services-heading">
-        <div className="section-intro">
-          <h2 id="services-heading">Services du portail ESIH</h2>
-          <p className="muted" style={{ margin: "0.25rem 0 0" }}>
-            Un écosystème unifié, pensé pour rester rapide et lisible sur mobile comme sur bureau.
-          </p>
-        </div>
-
-        <div className="services-bento">
-          {PUBLIC_SERVICES.map((item) => (
-            <Link key={item.to} to={item.to} className={`service-card-link ${item.variant}`}>
-              <article className="card service-card">
-                <div className="service-card-top">
-                  <span className="badge badge-navy">{item.tag}</span>
-                </div>
-                <h3>{item.title}</h3>
-                <p className="muted" style={{ margin: "0.35rem 0 0.85rem", fontSize: "0.92rem" }}>
-                  {item.description}
-                </p>
-                <span className="service-cta">{item.cta} →</span>
-              </article>
-            </Link>
-          ))}
-        </div>
-      </section>
-    </div>
-  );
+  return <PublicHome />;
 }

@@ -1,0 +1,521 @@
+/* Accueil public immersif — hero plein écran et sections révélées au défilement */
+
+/* Le hero est bord à bord : on évite tout défilement horizontal dû à 100vw */
+body:has(.public-home-immersive) {
+  overflow-x: clip;
+}
+
+/* Le hero démarre directement sous l'en-tête */
+main:has(.public-home-immersive) {
+  padding-top: 0;
+}
+
+.public-home.public-home-immersive {
+  gap: 0;
+}
+
+/* ---------- Hero ---------- */
+
+.hero-immersive {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  /* Hauteur réelle du premier écran moins l'en-tête (mesuré en JS, repli 100px) */
+  min-height: calc(100vh - var(--hero-offset, 100px));
+  min-height: calc(100svh - var(--hero-offset, 100px));
+  padding: 3rem 0 5.5rem;
+  color: #ffffff;
+  background: var(--esih-navy-dark);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hero-immersive-media,
+.hero-immersive-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+
+.hero-immersive-media img {
+  object-fit: cover;
+  /* Point focal : le groupe d'étudiants, à droite de l'image */
+  object-position: 64% 50%;
+}
+
+.hero-immersive-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(15, 37, 46, 0.92) 0%, rgba(15, 37, 46, 0.72) 42%, rgba(15, 37, 46, 0.15) 100%),
+    linear-gradient(0deg, rgba(15, 37, 46, 0.75) 0%, rgba(15, 37, 46, 0) 45%);
+}
+
+.hero-immersive-veil::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--esih-crimson);
+}
+
+.hero-immersive-inner {
+  position: relative;
+}
+
+.hero-immersive-content {
+  max-width: 640px;
+}
+
+.hero-immersive h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.1rem, 6.2vw, 4rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.hero-immersive .hero-lead {
+  max-width: 46ch;
+  font-size: clamp(1.02rem, 2.2vw, 1.2rem);
+  color: #e1eaee;
+}
+
+.hero-immersive-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.hero-immersive .btn-hero-primary {
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  background: var(--esih-crimson);
+  color: #ffffff;
+  border-color: var(--esih-crimson);
+}
+
+.hero-immersive .btn-hero-primary:hover {
+  background: var(--esih-crimson-hover);
+  border-color: var(--esih-crimson-hover);
+}
+
+.hero-immersive .btn-hero-ghost {
+  min-height: 48px;
+  padding: 0.75rem 1.4rem;
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.hero-immersive .btn-hero-ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.hero-register {
+  margin: 1.1rem 0 0;
+  font-size: 0.9rem;
+  color: #c9d7dd;
+}
+
+.hero-register a {
+  color: #ffffff;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+/* Variante B : barre assistant compacte, sans suggestions */
+.hero-assistant {
+  margin-top: 1.25rem;
+  max-width: 520px;
+}
+
+.assistant-entry-bar.assistant-entry-compact {
+  padding: 0.3rem 0.3rem 0.3rem 0.6rem;
+}
+
+.assistant-entry-bar.assistant-entry-compact input {
+  height: 40px;
+  font-size: 0.92rem;
+}
+
+.assistant-entry-bar.assistant-entry-compact .btn {
+  min-height: 40px;
+  padding: 0.45rem 1rem;
+}
+
+/* Indice de défilement : discret, attaché au bas du hero */
+.hero-scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-height: 44px;
+  padding: 0.35rem 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hero-scroll-hint:hover,
+.hero-scroll-hint:focus-visible {
+  color: #ffffff;
+}
+
+@media (max-width: 639px) {
+  .hero-immersive {
+    justify-content: flex-end;
+    padding: 2rem 0 5.25rem;
+  }
+
+  .hero-immersive-media img {
+    object-position: 68% 50%;
+  }
+
+  .hero-immersive-veil {
+    background:
+      linear-gradient(0deg, rgba(15, 37, 46, 0.95) 0%, rgba(15, 37, 46, 0.78) 50%, rgba(15, 37, 46, 0.35) 100%);
+  }
+
+  .hero-immersive-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .hero-immersive .hero-eyebrow {
+    white-space: normal;
+  }
+}
+
+/* Écrans bas (paysage mobile, zoom) : on laisse le contenu dicter la hauteur */
+@media (max-height: 520px) {
+  .hero-immersive {
+    min-height: 0;
+    padding-bottom: 4.5rem;
+  }
+}
+
+/* Le bouton flottant de M. Latouche s'efface tant que le hero est à l'écran */
+.hero-in-view .assistant-fab {
+  opacity: 0;
+  transform: translateY(12px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s linear 0.2s;
+}
+
+/* ---------- Sections ---------- */
+
+.public-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+  padding-top: 3rem;
+}
+
+.home-section {
+  scroll-margin-top: calc(var(--header-h, 64px) + 1.5rem);
+}
+
+.home-section:focus {
+  outline: none;
+}
+
+.home-section-head {
+  margin-bottom: 1.25rem;
+}
+
+.home-section-head h2,
+.home-assistant-intro h2,
+.home-access h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  letter-spacing: -0.02em;
+}
+
+.home-section-head p,
+.home-assistant-intro p {
+  margin: 0.35rem 0 0;
+}
+
+.home-assistant-section {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 0.9rem);
+  background:
+    radial-gradient(120% 140% at 100% 0%, var(--crimson-soft) 0%, transparent 55%),
+    var(--card-bg);
+}
+
+.home-assistant-section > * {
+  min-width: 0;
+}
+
+@media (max-width: 479px) {
+  .home-assistant-section {
+    padding: 1.1rem;
+  }
+
+  .home-assistant-section .assistant-entry-bar {
+    padding-left: 0.5rem;
+  }
+
+  .home-assistant-section .assistant-entry-bar .btn {
+    padding-inline: 0.85rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .home-assistant-section {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    padding: 2rem 2.25rem;
+  }
+}
+
+/* Services principaux : trois poids visuels différents */
+.main-services {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 900px) {
+  .main-services {
+    grid-template-columns: 1.3fr 1fr 1fr;
+  }
+}
+
+.main-service {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 210px;
+  padding: 1.5rem;
+  border-radius: var(--radius-lg, 0.9rem);
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  transition:
+    transform 0.18s var(--ease, ease),
+    box-shadow 0.18s var(--ease, ease);
+}
+
+.main-service:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg, 0 10px 30px rgba(0, 0, 0, 0.12));
+}
+
+.main-service h3 {
+  margin: 0.2rem 0 0;
+  font-size: 1.35rem;
+}
+
+.main-service p {
+  margin: 0;
+  flex: 1;
+  font-size: 0.95rem;
+  opacity: 0.88;
+}
+
+.main-service-tag {
+  align-self: flex-start;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--navy-soft);
+  color: var(--esih-navy);
+}
+
+.main-service-cta {
+  margin-top: 0.6rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.main-service-navy {
+  background: var(--esih-navy);
+  border-color: var(--esih-navy);
+  color: #ffffff;
+}
+
+.main-service-crimson {
+  background: var(--esih-crimson);
+  border-color: var(--esih-crimson);
+  color: #ffffff;
+}
+
+.main-service-navy .main-service-tag,
+.main-service-crimson .main-service-tag {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.main-service-light .main-service-cta {
+  color: var(--accent);
+}
+
+/* Vie étudiante : accès complémentaires, plus légers */
+.life-services {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 700px) {
+  .life-services {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.life-service {
+  display: block;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius, 0.6rem);
+  background: var(--card-bg);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.18s var(--ease, ease), background 0.18s var(--ease, ease);
+}
+
+.life-service:hover {
+  background: var(--surface);
+}
+
+.life-service h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.life-service p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* Accès au portail */
+.home-access {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.75rem;
+  border-radius: var(--radius-lg, 0.9rem);
+  background: var(--surface);
+}
+
+@media (min-width: 900px) {
+  .home-access {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 2.25rem;
+  }
+}
+
+.home-access-text p {
+  margin: 0.5rem 0 1rem;
+  max-width: 52ch;
+}
+
+.home-access-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.home-access-official {
+  display: inline-block;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.home-access-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-access-steps li {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+}
+
+.home-access-steps li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--esih-navy);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+/* ---------- Apparition au défilement ----------
+   Le contenu est visible par défaut. Seuls les éléments encore hors écran reçoivent
+   .reveal-pending (ajoutée en JS), et uniquement si le mouvement n'est pas réduit. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition:
+      opacity 0.4s var(--ease, ease),
+      transform 0.4s var(--ease, ease);
+    transition-delay: calc(var(--reveal-i, 0) * 70ms);
+  }
+
+  [data-reveal].reveal-pending {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  .hero-scroll-hint svg {
+    transition: transform 0.2s var(--ease, ease);
+  }
+
+  .hero-scroll-hint:hover svg {
+    transform: translateY(3px);
+  }
+}
