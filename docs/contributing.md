@@ -1,7 +1,7 @@
 # Guide de contribution & Flux de travail (Chapitre 8)
 
 ## 1. Rythme de travail
-- **Sprints de 2 semaines** : planification le premier lundi, point rapide 2x/semaine, revue et rétrospective le dernier vendredi.
+- **Rythme accéléré, sans calendrier fixe** : on avance par étapes (voir [plan-v2.md](plan-v2.md#2-étapes)), avec un point rapide régulier et une courte revue à la fin de chaque étape.
 - **Facteur bus :** au moins 3 personnes connaissent chaque module.
 - **Tableau de suivi unique :** `À faire` → `En cours` → `En revue` → `Terminé`.
 

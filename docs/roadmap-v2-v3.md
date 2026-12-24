@@ -2,7 +2,7 @@
 
 Ce document prépare le travail à trois personnes sur les versions V2 et V3. Le périmètre de chaque version
 reprend la documentation de référence ([ARIS_Portail_Etudiant_Documentation.pdf](../ARIS_Portail_Etudiant_Documentation.pdf),
-sections 6.4 et 6.5). Le détail des tâches de la V2 par personne et par sprint est dans [plan-v2.md](plan-v2.md).
+sections 6.4 et 6.5), sans les dates : le travail se fait en rythme accéléré. Le détail des tâches de la V2 par personne et par étape est dans [plan-v2.md](plan-v2.md).
 
 ## 1. Point de départ : état de la V1
 
@@ -22,7 +22,7 @@ sections 6.4 et 6.5). Le détail des tâches de la V2 par personne et par sprint
 - Validations ESIH en attente : logo officiel, couleurs exactes, photo du campus, textes officiels (voir [D-001](decisions/D-001-open-decisions-v0-v1.md)).
 - **Image d'accueil à remplacer** : `frontend/public/images/hero-provisoire-ia.jpg` est une image générée par IA (signature C2PA). Elle ne doit pas être présentée comme une photo de l'ESIH ; la remplacer par une photographie authentique autorisée avant toute mise en production.
 
-## 2. V2 — Assistant IA (3 mai → 30 juin 2027)
+## 2. V2 — Assistant IA
 
 Objectif : M. Latouche répond aux questions sur les **documents publics** de l'ESIH, en citant ses sources.
 
@@ -33,7 +33,7 @@ Objectif : M. Latouche répond aux questions sur les **documents publics** de l'
 - Sécurité : service d'IA cloisonné, filtrage des injections d'instructions, plafonds d'usage, journaux anonymisés.
 - Le mode à règles de la V1 reste la solution de repli pour les questions personnelles (emploi du temps, notifications).
 
-## 3. V3 — Services et mobilité (1er juillet → 30 septembre 2027)
+## 3. V3 — Services et mobilité
 
 - Application installable (PWA), consultation hors ligne de l'emploi du temps et des annonces.
 - Notifications poussées.
@@ -57,7 +57,7 @@ Les grands domaines restent utiles pour classer le travail :
 | **Frontend & expérience** | Interface de conversation, PWA et hors ligne, créole, accessibilité | `frontend/` |
 
 Les formats d'échange entre ces domaines (API interne du service d'IA, API publique, format d'affichage des
-sources) sont fixés ensemble au premier sprint ; tout changement passe par une PR relue par les deux autres.
+sources) sont fixés ensemble à la première étape ; tout changement passe par une PR relue par les deux autres.
 
 ## 5. Premières actions de l'équipe
 
