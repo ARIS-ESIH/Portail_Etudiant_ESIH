@@ -10,9 +10,13 @@ labels: tâche
 
 - [ ]
 
-## Piste
+## Identifiant et porteur
 
-A — IA / B — Backend & données / C — Frontend & expérience
+<!-- Ex. ST-4 · Stéphane (voir docs/plan-v2.md) -->
+
+## Couches touchées
+
+IA / Backend / Frontend
 
 ## Version visée
 

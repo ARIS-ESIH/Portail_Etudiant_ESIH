@@ -2,11 +2,12 @@
 
 <!-- Ce que change cette PR et pourquoi. Lien vers la fiche : Closes #... -->
 
-## Piste concernée
+## Couches touchées
 
-- [ ] A — IA
-- [ ] B — Backend & données
-- [ ] C — Frontend & expérience
+- [ ] IA
+- [ ] Backend
+- [ ] Frontend
+- [ ] Contrat d'API modifié (relecture par les deux autres membres)
 
 ## Vérifications
 

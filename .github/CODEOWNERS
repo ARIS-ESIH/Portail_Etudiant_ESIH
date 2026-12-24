@@ -1,21 +1,6 @@
-# Responsables de relecture par piste (voir docs/plan-v2.md).
-# Piste A — IA : Sass-1 (responsable), Stéphane (relecture)
-# Piste B — Backend & données : Stéphane (responsable), Matino (relecture)
-# Piste C — Frontend & expérience : Matino (responsable), Sass-1 (relecture)
+# Pas de responsable par dossier : l'équipe (Sass-1, Stéphane, Matino) travaille par fonctionnalité
+# et tout le monde touche à tout le code (voir docs/plan-v2.md).
+# Le relecteur de chaque PR est choisi à la main, en alternant entre les deux autres membres.
 #
-# Remplacez @stephane-github et @matino-github par leurs vrais identifiants GitHub,
-# puis décommentez les lignes concernées.
-#
-# Piste A — IA
-# /ai/                               @Sass-1 @stephane-github
-# /backend/app/modules/assistant/    @Sass-1 @stephane-github
-#
-# Piste B — Backend & données
-# /backend/                          @stephane-github @matino-github
-# /infra/                            @stephane-github
-#
-# Piste C — Frontend & expérience
-# /frontend/                         @matino-github @Sass-1
-#
-# Documents de décision : relus par toute l'équipe
-# /docs/decisions/                   @Sass-1 @stephane-github @matino-github
+# Si un jour vous voulez une relecture automatique, ajoutez ici des lignes au format
+#   /dossier/   @identifiant-github

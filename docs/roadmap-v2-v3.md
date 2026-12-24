@@ -2,8 +2,7 @@
 
 Ce document prépare le travail à trois personnes sur les versions V2 et V3. Le périmètre de chaque version
 reprend la documentation de référence ([ARIS_Portail_Etudiant_Documentation.pdf](../ARIS_Portail_Etudiant_Documentation.pdf),
-sections 6.4 et 6.5). Les pistes sont attribuées (tableau de la section 4) ; le détail des tâches de la V2
-par personne et par sprint est dans [plan-v2.md](plan-v2.md).
+sections 6.4 et 6.5). Le détail des tâches de la V2 par personne et par sprint est dans [plan-v2.md](plan-v2.md).
 
 ## 1. Point de départ : état de la V1
 
@@ -43,26 +42,26 @@ Objectif : M. Latouche répond aux questions sur les **documents publics** de l'
 - Notes en lecture seule, uniquement avec accord écrit de l'ESIH et revue de sécurité renforcée.
 - 2FA proposée à tous.
 
-## 4. Pistes de travail
+## 4. Organisation de l'équipe
 
-Trois pistes, une par personne. Chaque piste a un **responsable** et un **binôme de relecture**, pour qu'au
-moins deux personnes connaissent chaque module (facteur bus).
+L'équipe (Sass-1, Stéphane, Matino) travaille **par fonctionnalité, pas par couche** : chacun porte quelques
+fonctionnalités de bout en bout (IA, API et écran), si bien que tout le monde touche à tout le code. La
+répartition de la V2 est dans [plan-v2.md](plan-v2.md) ; celle de la V3 sera faite sur le même principe.
 
-| Piste | Périmètre principal | Dossiers | Responsable | Binôme de relecture |
-| :--- | :--- | :--- | :--- | :--- |
-| **A — IA** | Corpus, RAG, choix du modèle, évaluation, affinage (V3) | `ai/`, `backend/app/modules/assistant` | Sass-1 (et coordination) | Stéphane |
-| **B — Backend & données** | API, base de données, migrations, sécurité, notifications poussées, module notes | `backend/`, `infra/` | Stéphane | Matino |
-| **C — Frontend & expérience** | Interface de conversation, PWA et hors ligne, créole, accessibilité | `frontend/` | Matino | Sass-1 |
+Les grands domaines restent utiles pour classer le travail :
 
-Points de contact entre les pistes, à décider tôt :
+| Domaine | Périmètre | Dossiers |
+| :--- | :--- | :--- |
+| **IA** | Corpus, RAG, choix du modèle, évaluation, affinage (V3) | `ai/`, `backend/app/modules/assistant` |
+| **Backend & données** | API, base de données, migrations, sécurité, notifications poussées, module notes | `backend/`, `infra/` |
+| **Frontend & expérience** | Interface de conversation, PWA et hors ligne, créole, accessibilité | `frontend/` |
 
-- **A ↔ B** : contrat de l'API interne du service d'IA (format des réponses, citations, streaming).
-- **A ↔ C** : format des messages et des sources affichés dans le panneau de M. Latouche.
-- **B ↔ C** : schémas des réponses de l'API ; tout changement passe par une PR relue par les deux pistes.
+Les formats d'échange entre ces domaines (API interne du service d'IA, API publique, format d'affichage des
+sources) sont fixés ensemble au premier sprint ; tout changement passe par une PR relue par les deux autres.
 
 ## 5. Premières actions de l'équipe
 
-1. ~~Se répartir les pistes~~ (fait, voir [plan-v2.md](plan-v2.md)) ; compléter `.github/CODEOWNERS` avec les identifiants GitHub de Stéphane et Matino.
+1. ~~Se répartir le travail~~ (fait, voir [plan-v2.md](plan-v2.md)).
 2. Activer la protection des branches sur GitHub (voir [contributing.md](contributing.md#4-protection-des-branches-github)).
 3. Créer la branche `develop` sur GitHub et y faire partir toutes les branches de travail.
 4. Ouvrir une fiche (issue) par tâche de la V2 à partir des modèles du dépôt.

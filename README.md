@@ -113,5 +113,5 @@ docker compose up --build
 - [Liste de contrôle de sécurité V1 (Annexe C)](docs/security/security-checklist-v1.md)
 - [Journal des décisions (ADR)](docs/decisions/README.md)
 - [Conventions Git, code & Définition de « terminé »](docs/contributing.md)
-- [Feuille de route V2 / V3 et pistes de l'équipe](docs/roadmap-v2-v3.md)
+- [Feuille de route V2 / V3](docs/roadmap-v2-v3.md) et [répartition des tâches de la V2](docs/plan-v2.md)
 - [Brief UI premium & assistant M. Latouche](docs/brief-ui-premium-assistant-ia.md)
