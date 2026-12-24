@@ -28,6 +28,11 @@ jobs:
       - name: Tests unitaires et d'intégration (Pytest)
         run: uv run pytest -v
 
+      - name: Migrations Alembic sur une base vierge
+        env:
+          DATABASE_URL: sqlite+aiosqlite:///./ci_migrations.db
+        run: uv run alembic upgrade head
+
       - name: Audit de sécurité des dépendances (pip-audit)
         run: uv run pip-audit --strict || true
 
@@ -46,7 +51,7 @@ jobs:
           node-version: "22"
 
       - name: Installer les dépendances Node
-        run: npm install
+        run: npm ci
 
       - name: Vérification des types TypeScript
         run: npm run typecheck

@@ -2,7 +2,8 @@
 
 Point d'entrée unique, léger, sécurisé et fiable pour la vie universitaire à l'**École Supérieure d'Infotronique d'Haïti (ESIH)**.
 
-> **Statut actuel :** Version **V1 complète** (fonctionnalités `F1` à `F12`, charte visuelle alignée sur [esih.edu](https://www.esih.edu/), mode clair/sombre, API FastAPI + Frontend ReactJS).
+> **Statut actuel :** Version **V1 complète** (fonctionnalités `F1` à `F12`, emploi du temps en mode intensif, assistant **M. Latouche** à règles, interface premium ESIH avec mode clair/sombre, API FastAPI + Frontend ReactJS).
+> **Prochaine étape :** V2 (assistant RAG) et V3 (PWA, créole, notifications poussées) à trois — voir la [feuille de route](docs/roadmap-v2-v3.md).
 > Document de référence : [ARIS_Portail_Etudiant_Documentation.pdf](ARIS_Portail_Etudiant_Documentation.pdf)
 
 ## Architecture du monorepo
@@ -62,13 +63,31 @@ npm run dev
 
 | Rôle | Adresse | Mot de passe |
 | :--- | :--- | :--- |
-| **Étudiant (L1 Informatique)** | `etudiant@esih.edu` | `PortailESIH#2027` |
+| **Étudiant (L1A)** | `etudiant@esih.edu` | `PortailESIH#2027` |
 | **Enseignant** | `enseignant@esih.edu` | `PortailESIH#2027` |
+
+Le jeu de démonstration crée les classes L1A, L1B, L2, L3 et L4 (Master 1) avec leur salle, et un planning
+intensif positionné autour de la date du jour.
+
+## Emploi du temps intensif
+
+Chaque classe a une salle attitrée. Une matière occupe un créneau fixe (8 h – 11 h ou 11 h – 14 h) pendant
+2 semaines (30 h) ou 4 semaines (60 h) ; l'intra a lieu le vendredi de mi-parcours (en classe ou devoir à
+rendre le lundi), le final le dernier vendredi (journée complète, niveaux mélangés). Les séances sont calculées
+à partir des matières : voir [D-003](docs/decisions/D-003-emploi-du-temps-intensif.md).
+
+Import par l'administration (onglet **Planning intensif** de la page Admin), une ligne par matière :
+
+```csv
+course_code,course_title,teacher_name,start_date,hours,slot,intra_mode
+INF101,Algorithmique,Prof. Marie Joseph,2027-01-04,30,matin,examen
+MAT101,Mathématiques Discrètes,Prof. Luc Pierre,2027-01-04,30,midi,devoir
+```
 
 ## Lancer les tests et vérifications
 
 ```bash
-# Backend : lint + 16 tests unitaires, intégration, sécurité & RBAC
+# Backend : lint + tests unitaires, intégration, sécurité & RBAC
 cd backend
 uv run ruff check app tests
 uv run pytest -v
@@ -94,3 +113,5 @@ docker compose up --build
 - [Liste de contrôle de sécurité V1 (Annexe C)](docs/security/security-checklist-v1.md)
 - [Journal des décisions (ADR)](docs/decisions/README.md)
 - [Conventions Git, code & Définition de « terminé »](docs/contributing.md)
+- [Feuille de route V2 / V3 et pistes de l'équipe](docs/roadmap-v2-v3.md)
+- [Brief UI premium & assistant M. Latouche](docs/brief-ui-premium-assistant-ia.md)

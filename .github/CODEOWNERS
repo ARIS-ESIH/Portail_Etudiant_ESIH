@@ -1,0 +1,17 @@
+# Responsables de relecture par piste (voir docs/roadmap-v2-v3.md).
+# Les rôles ne sont pas encore attribués : remplacez les lignes commentées par les
+# identifiants GitHub réels une fois la répartition décidée, puis décommentez-les.
+#
+# Piste A — IA
+# /ai/                               @responsable-ia @binome-ia
+# /backend/app/modules/assistant/    @responsable-ia @binome-ia
+#
+# Piste B — Backend & données
+# /backend/                          @responsable-backend @binome-backend
+# /infra/                            @responsable-backend
+#
+# Piste C — Frontend & expérience
+# /frontend/                         @responsable-frontend @binome-frontend
+#
+# Documents de décision : relus par toute l'équipe
+# /docs/decisions/                   @responsable-ia @responsable-backend @responsable-frontend

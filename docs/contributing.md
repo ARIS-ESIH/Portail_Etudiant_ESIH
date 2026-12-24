@@ -7,7 +7,7 @@
 
 ## 2. Flux Git et conventions
 1. Chaque tâche dispose d'une fiche (objectif + critères de réussite).
-2. Créer une branche depuis `develop` (ou `main` en phase V0) avec un nom explicite :
+2. Créer une branche depuis `develop` avec un nom explicite (`main` ne reçoit que des versions validées) :
    - `feature/<module>-<description>` (ex: `feature/announcements-targeting`)
    - `fix/<module>-<description>`
    - `chore/<description>`
@@ -17,7 +17,8 @@
    - Types : `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `security`
    - Exemple : `feat(auth): add argon2id password hashing and email verification`
 4. Ouvrir une Pull Request : la CI exécute automatiquement les tests, le lint et l'audit des dépendances.
-5. **Revue obligatoire** par au moins un membre (incluant une vérification sécurité).
+5. **Revue obligatoire** par au moins un membre (incluant une vérification sécurité). Le binôme de relecture de la piste concernée est sollicité en priorité (voir [roadmap-v2-v3.md](roadmap-v2-v3.md#4-pistes-de-travail-rôles-à-attribuer)).
+6. Fusion par « Squash and merge » une fois la CI verte et la revue approuvée.
 
 ## 3. Définition de « terminé » (Definition of Done — Section 8.3)
 - [ ] Le code est relu et fusionné.
@@ -27,3 +28,36 @@
 - [ ] Aucun secret ni aucune donnée personnelle réelle n'a été ajouté au dépôt.
 - [ ] Le résultat est validé sur l'environnement de test (staging).
 
+## 4. Protection des branches (GitHub)
+
+À configurer une fois par un administrateur du dépôt (`Settings` → `Branches` → `Add rule`) :
+
+| Branche | Règles |
+| :--- | :--- |
+| `main` | PR obligatoire, 1 approbation minimum, CI verte (`Backend`, `Frontend`), pas de push direct ni de force-push |
+| `develop` | PR obligatoire, 1 approbation minimum, CI verte |
+
+Flux : `feature/...` → PR vers `develop` → en fin de version, PR `develop` → `main` puis étiquette (`v2.0.0`, `v3.0.0`).
+
+## 5. Vérifications locales avant d'ouvrir une PR
+
+```bash
+# Backend
+cd backend
+uv run ruff check app tests
+uv run pytest
+
+# Si le modèle de données change : créer et tester la migration
+uv run alembic revision -m "description"
+uv run alembic upgrade head
+
+# Frontend
+cd frontend
+npm run typecheck
+npm run build
+```
+
+## 6. Répartition des rôles
+
+Les trois pistes (IA, Backend & données, Frontend & expérience) et leurs responsables sont décrites dans
+[roadmap-v2-v3.md](roadmap-v2-v3.md). Une fois les rôles attribués, mettre à jour `.github/CODEOWNERS`.
