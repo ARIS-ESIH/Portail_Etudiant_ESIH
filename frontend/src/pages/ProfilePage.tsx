@@ -96,9 +96,14 @@ export function ProfilePage() {
   }
 
   async function handleLogout() {
-    await apiFetch("/auth/logout", { method: "POST" });
-    await refreshUser();
-    navigate("/connexion");
+    try {
+      await apiFetch("/auth/logout", { method: "POST" });
+    } finally {
+      // Retour à l'accueil public (hero avec la photo), même si la session avait déjà expiré
+      await refreshUser();
+      navigate("/", { replace: true });
+      window.scrollTo(0, 0);
+    }
   }
 
   if (loading) {
