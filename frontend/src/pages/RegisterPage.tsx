@@ -109,7 +109,6 @@ export function RegisterPage() {
             {promotions.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label}
-                {p.room ? ` · ${p.room}` : ""}
               </option>
             ))}
           </select>

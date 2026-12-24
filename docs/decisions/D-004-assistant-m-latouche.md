@@ -9,10 +9,9 @@ Le brief UI premium prévoyait un nom provisoire « Demander à … ». L'équip
 
 ## Décision
 - Nom affiché : « Demander à M. Latouche » ; en-tête du panneau : « M. Latouche — Assistant du Portail Étudiant ESIH ».
-- Avatar propre (`frontend/src/components/LatoucheAvatar.tsx`) : personnage illustré à lunettes, maillot blanc
-  ajusté, logo officiel ESIH (spirale rouge, `frontend/public/images/esih-logo-officiel.png`, tiré de esih.edu)
-  sur le côté gauche de la poitrine. Une version plus réaliste (image générée) pourra le remplacer. Il remplace l'icône d'étincelle, trop proche
-  d'autres assistants du marché.
+- Avatar : portrait fourni par l'équipe (jeune homme souriant à lunettes), recadré en rond
+  (`frontend/public/images/latouche-128.webp` et `latouche-256.webp`), affiché par
+  `frontend/src/components/LatoucheAvatar.tsx`. Il remplace l'icône d'étincelle, trop proche d'autres assistants.
 - **V1 :** assistant à règles, sans modèle d'IA, limité aux données autorisées de l'utilisateur connecté, avec
   liens vers les sources et mention « peut faire des erreurs ».
 - **V2 :** RAG sur les documents publics (voir [roadmap](../roadmap-v2-v3.md)) ; le mode à règles reste le repli

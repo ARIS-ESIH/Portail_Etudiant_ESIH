@@ -1799,6 +1799,9 @@ body {
 
 .latouche-avatar {
   display: block;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f3dccd;
 }
 
 /* Déclencheur flottant */
