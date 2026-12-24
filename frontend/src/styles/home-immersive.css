@@ -386,6 +386,18 @@ main:has(.public-home-immersive) {
   color: var(--accent);
 }
 
+:root[data-theme="dark"] .main-service-light .main-service-tag {
+  background: rgba(95, 163, 187, 0.18);
+  color: #cfe6ee;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .main-service-light .main-service-tag {
+    background: rgba(95, 163, 187, 0.18);
+    color: #cfe6ee;
+  }
+}
+
 /* Vie étudiante : accès complémentaires, plus légers */
 .life-services {
   display: grid;

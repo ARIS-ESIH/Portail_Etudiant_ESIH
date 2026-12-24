@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, roleLabel } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 interface AdminUser {
@@ -220,7 +220,7 @@ export function AdminPage() {
                   <td>
                     {u.roles.map((r) => (
                       <span key={r} className="badge">
-                        {r}
+                        {roleLabel(r)}
                       </span>
                     ))}
                   </td>

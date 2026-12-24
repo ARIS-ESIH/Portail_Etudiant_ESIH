@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { apiFetch, UserProfile } from "@/lib/api";
+import { apiFetch, UserProfile, roleLabel } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 interface TotpSetup {
@@ -132,11 +132,11 @@ export function ProfilePage() {
         <p>
           {profile.roles.map((role) => (
             <span key={role} className="badge badge-navy">
-              {role}
+              {roleLabel(role)}
             </span>
           ))}
           <span className={`badge${profile.totp_enabled ? " badge-accent" : ""}`}>
-            {profile.totp_enabled ? "2FA active" : "2FA inactive"}
+            {profile.totp_enabled ? "2FA activée" : "2FA désactivée"}
           </span>
         </p>
 

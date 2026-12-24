@@ -9,6 +9,7 @@ import {
   CalendarEvent,
   Club,
   PedagogicalResource,
+  roleLabel,
   TimetableOverview,
   UserProfile,
 } from "@/lib/api";
@@ -96,7 +97,7 @@ function StudentDashboard({ user }: { user: UserProfile }) {
             )}
             {user.roles.map((r) => (
               <span key={r} className="badge">
-                {r}
+                {roleLabel(r)}
               </span>
             ))}
           </div>

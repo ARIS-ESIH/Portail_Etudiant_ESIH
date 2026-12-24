@@ -1,7 +1,9 @@
 import { FormEvent, KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { LatoucheAvatar } from "@/components/LatoucheAvatar";
-import { apiFetch, AssistantResponse } from "@/lib/api";
+import { apiFetch, AssistantResponse, TimetableOverview, TimetableSession } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { formatHour, KIND_LABELS, relativeDay, roomLabel } from "@/lib/timetable";
 
 interface ChatMessage {
   id: string;
@@ -27,8 +29,31 @@ export function openPortalAssistant(question?: string) {
   );
 }
 
+function firstName(displayName: string | undefined): string {
+  return displayName?.trim().split(/\s+/)[0] ?? "";
+}
+
+/** Une ligne de rappel dans l'accueil : prochaine séance ou prochaine épreuve. */
+function WelcomeSession({ label, session, today }: { label: string; session: TimetableSession; today: string }) {
+  const isExam = session.kind !== "cours";
+  return (
+    <li className={`assistant-glance-item${isExam ? " is-exam" : ""}`}>
+      <span className="assistant-glance-label">{label}</span>
+      <strong>{session.course_title}</strong>
+      <span className="assistant-glance-meta">
+        {isExam && `${KIND_LABELS[session.kind]} · `}
+        {relativeDay(session.date, today)}
+        {session.kind !== "intra_devoir" && `, ${formatHour(session.start_time)}`}
+        {session.room && ` · ${roomLabel(session.room)}`}
+      </span>
+    </li>
+  );
+}
+
 export function AssistantWidget() {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  const [overview, setOverview] = useState<TimetableOverview | null>(null);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -124,6 +149,25 @@ export function AssistantWidget() {
     };
   }, [open]);
 
+  // Résumé personnel affiché dans l'accueil (étudiant connecté uniquement)
+  useEffect(() => {
+    if (!open || !user) {
+      if (!user) setOverview(null);
+      return;
+    }
+    let cancelled = false;
+    apiFetch<TimetableOverview>("/timetable/overview")
+      .then((data) => {
+        if (!cancelled) setOverview(data);
+      })
+      .catch(() => {
+        if (!cancelled) setOverview(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, user]);
+
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [messages, loading]);
@@ -154,6 +198,13 @@ export function AssistantWidget() {
     e.preventDefault();
     void sendQuestion(input);
   }
+
+  // Prochaine épreuve distincte de la prochaine séance (sinon la même carte apparaît deux fois)
+  const sameSession = (a: TimetableSession, b: TimetableSession) =>
+    a.module_id === b.module_id && a.date === b.date && a.kind === b.kind;
+  const nextSession = overview?.next_session ?? null;
+  const nextExam =
+    overview?.upcoming_exams.find((ex) => !nextSession || !sameSession(ex, nextSession)) ?? null;
 
   const lastAssistantId = [...messages].reverse().find((m) => m.role === "assistant")?.id;
 
@@ -214,10 +265,48 @@ export function AssistantWidget() {
             <div className="assistant-messages" ref={listRef} aria-live="polite">
               {messages.length === 0 && (
                 <div className="assistant-welcome">
-                  <p className="assistant-welcome-title">Bonjour, je suis M. Latouche. Comment puis-je vous aider ?</p>
-                  <p className="assistant-welcome-text">
-                    Votre prochain cours, une annonce, un examen, une ressource ou un club ESIH.
-                  </p>
+                  <div className="assistant-welcome-hero">
+                    <LatoucheAvatar size={72} />
+                    <div>
+                      <p className="assistant-welcome-title">
+                        {user ? `Bonjour ${firstName(user.display_name)},` : "Bonjour,"}
+                        <br />
+                        je suis M. Latouche.
+                      </p>
+                      <p className="assistant-welcome-text">
+                        {user
+                          ? "Posez-moi vos questions sur vos cours, vos examens et la vie à l'ESIH."
+                          : "Je réponds aux questions sur le portail. Connectez-vous pour vos cours et examens."}
+                      </p>
+                    </div>
+                  </div>
+
+                  {user && overview && (nextSession || nextExam) && (
+                    <ul className="assistant-glance" aria-label="En un coup d'œil">
+                      {nextSession && (
+                        <WelcomeSession
+                          label={nextSession.kind === "cours" ? "Prochain cours" : "Prochaine épreuve"}
+                          session={nextSession}
+                          today={overview.today}
+                        />
+                      )}
+                      {nextExam && (
+                        <WelcomeSession
+                          label={nextSession && nextSession.kind !== "cours" ? "Épreuve suivante" : "Prochaine épreuve"}
+                          session={nextExam}
+                          today={overview.today}
+                        />
+                      )}
+                    </ul>
+                  )}
+
+                  {!user && (
+                    <Link to="/connexion" className="assistant-login-link" onClick={() => setOpen(false)}>
+                      Se connecter pour des réponses personnalisées →
+                    </Link>
+                  )}
+
+                  <p className="assistant-chips-label">Suggestions</p>
                   <div className="assistant-chips">
                     {DEFAULT_SUGGESTIONS.map((chip) => (
                       <button key={chip} type="button" className="assistant-chip" onClick={() => void sendQuestion(chip)}>

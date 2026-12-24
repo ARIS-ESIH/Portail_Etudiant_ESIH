@@ -251,3 +251,16 @@ export async function apiFetch<T>(
   }
   return (await response.json()) as T;
 }
+
+const ROLE_LABELS: Record<string, string> = {
+  student: "Étudiant",
+  delegate: "Délégué",
+  club_manager: "Responsable de club",
+  teacher: "Enseignant",
+  admin: "Administration",
+};
+
+/** Libellé français d'un rôle technique (student → Étudiant). */
+export function roleLabel(role: string): string {
+  return ROLE_LABELS[role] ?? role;
+}
