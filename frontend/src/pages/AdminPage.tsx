@@ -15,6 +15,7 @@ interface Promotion {
   id: string;
   label: string;
   academic_year: string;
+  room: string | null;
 }
 
 interface FeedbackItem {
@@ -48,6 +49,7 @@ export function AdminPage() {
 
   const [selectedPromo, setSelectedPromo] = useState("");
   const [csvFile, setCsvFile] = useState<File | null>(null);
+  const [classRoom, setClassRoom] = useState("");
   const [importing, setImporting] = useState(false);
 
   async function loadAll() {
@@ -61,7 +63,10 @@ export function AdminPage() {
       ]);
       setUsers(u);
       setPromotions(p);
-      if (p.length > 0 && !selectedPromo) setSelectedPromo(p[0].id);
+      if (p.length > 0 && !selectedPromo) {
+        setSelectedPromo(p[0].id);
+        setClassRoom(p[0].room ?? "");
+      }
       setFeedbacks(f);
       setAuditLogs(a.items);
     } catch (err) {
@@ -100,14 +105,14 @@ export function AdminPage() {
     try {
       const form = new FormData();
       form.append("promotion_id", selectedPromo);
-      form.append("week_label", "standard");
+      form.append("room", classRoom.trim());
       form.append("replace_existing", "true");
       form.append("file", csvFile);
       const res = await apiFetch<{ imported_count: number }>("/timetable/import-csv", {
         method: "POST",
         body: form,
       });
-      setMessage(`${res.imported_count} séance(s) importée(s) avec succès.`);
+      setMessage(`${res.imported_count} matière(s) importée(s) : le planning de la classe a été remplacé.`);
       setCsvFile(null);
       await loadAll();
     } catch (err) {
@@ -176,7 +181,7 @@ export function AdminPage() {
           className={`tab-btn${tab === "csv" ? " active" : ""}`}
           onClick={() => setTab("csv")}
         >
-          Import CSV Emploi du temps
+          Planning intensif (CSV)
         </button>
         <button
           type="button"
@@ -239,18 +244,41 @@ export function AdminPage() {
 
       {tab === "csv" && (
         <form className="card" style={{ maxWidth: "560px" }} onSubmit={handleCsvImport}>
-          <h2>Importer un emploi du temps (CSV)</h2>
+          <h2>Importer le planning intensif d&apos;une classe (CSV)</h2>
           <p className="muted" style={{ fontSize: "0.88rem" }}>
-            Colonnes attendues :{" "}
-            <code>course_code,course_title,teacher_name,room,day_of_week,start_time,end_time</code>
+            Une ligne par matière. Colonnes :{" "}
+            <code>course_code,course_title,teacher_name,start_date,hours,slot</code> — facultatives :{" "}
+            <code>intra_mode,final_room,change_note</code>.
           </p>
+          <ul className="muted" style={{ fontSize: "0.85rem", margin: "0 0 1rem", paddingLeft: "1.1rem" }}>
+            <li>
+              <code>start_date</code> : lundi de début (AAAA-MM-JJ) ; <code>hours</code> : 30 (2 semaines) ou
+              60 (4 semaines).
+            </li>
+            <li>
+              <code>slot</code> : <code>matin</code> (8 h – 11 h) ou <code>midi</code> (11 h – 14 h), fixe pour
+              tout le bloc.
+            </li>
+            <li>
+              <code>intra_mode</code> : <code>examen</code> (par défaut) ou <code>devoir</code> (à rendre le lundi
+              suivant). Le final a lieu le dernier vendredi.
+            </li>
+          </ul>
+          <pre className="muted" style={{ fontSize: "0.78rem", overflowX: "auto" }}>
+            {"course_code,course_title,teacher_name,start_date,hours,slot,intra_mode\n"}
+            {"INF101,Algorithmique,Prof. Marie Joseph,2027-01-04,30,matin,examen\n"}
+            {"MAT101,Mathématiques Discrètes,Prof. Luc Pierre,2027-01-04,30,midi,devoir"}
+          </pre>
           <div className="form-field">
-            <label htmlFor="csv-promo">Promotion cible</label>
+            <label htmlFor="csv-promo">Classe</label>
             <select
               id="csv-promo"
               required
               value={selectedPromo}
-              onChange={(e) => setSelectedPromo(e.target.value)}
+              onChange={(e) => {
+                setSelectedPromo(e.target.value);
+                setClassRoom(promotions.find((p) => p.id === e.target.value)?.room ?? "");
+              }}
             >
               {promotions.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -258,6 +286,16 @@ export function AdminPage() {
                 </option>
               ))}
             </select>
+          </div>
+          <div className="form-field">
+            <label htmlFor="csv-room">Salle attitrée de la classe</label>
+            <input
+              id="csv-room"
+              type="text"
+              placeholder="ex. Salle 101"
+              value={classRoom}
+              onChange={(e) => setClassRoom(e.target.value)}
+            />
           </div>
           <div className="form-field">
             <label htmlFor="csv-file">Fichier CSV (UTF-8, 2 Mo max)</label>
@@ -270,7 +308,7 @@ export function AdminPage() {
             />
           </div>
           <button type="submit" className="btn" disabled={importing}>
-            {importing ? "Import en cours…" : "Importer l'emploi du temps"}
+            {importing ? "Import en cours…" : "Importer le planning"}
           </button>
         </form>
       )}

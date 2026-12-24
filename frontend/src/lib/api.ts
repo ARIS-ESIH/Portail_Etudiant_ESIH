@@ -52,19 +52,72 @@ export interface CalendarEvent {
   created_at: string;
 }
 
-export interface TimetableEntry {
+export interface Promotion {
   id: string;
+  label: string;
+  academic_year: string;
+  room: string | null;
+  program_id: string;
+}
+
+export type SessionKind = "cours" | "intra" | "intra_devoir" | "final";
+
+export interface TimetableSession {
+  date: string; // AAAA-MM-JJ
+  start_time: string; // HH:MM:SS
+  end_time: string;
+  kind: SessionKind;
+  module_id: string;
   course_code: string;
   course_title: string;
   teacher_name: string;
-  room: string;
-  day_of_week: number;
-  start_time: string;
-  end_time: string;
-  promotion_id: string;
-  week_label: string;
+  room: string | null;
+  note: string | null;
   change_note: string | null;
-  updated_at: string;
+}
+
+export interface ClassInfo {
+  id: string;
+  label: string;
+  room: string | null;
+}
+
+export interface CourseModuleSummary {
+  id: string;
+  promotion_id: string;
+  course_code: string;
+  course_title: string;
+  teacher_name: string;
+  start_date: string;
+  end_date: string;
+  intra_date: string;
+  final_date: string;
+  total_hours: number;
+  slot: "morning" | "midday";
+  slot_label: string;
+  intra_mode: "exam" | "homework";
+  final_room: string | null;
+  change_note: string | null;
+  days_done: number;
+  days_total: number;
+  hours_done: number;
+}
+
+export interface TimetableWeek {
+  promotion: ClassInfo | null;
+  week_start: string;
+  week_end: string;
+  sessions: TimetableSession[];
+}
+
+export interface TimetableOverview {
+  promotion: ClassInfo | null;
+  today: string;
+  current_modules: CourseModuleSummary[];
+  upcoming_modules: CourseModuleSummary[];
+  next_session: TimetableSession | null;
+  upcoming_exams: TimetableSession[];
+  changes: CourseModuleSummary[];
 }
 
 export interface PedagogicalResource {
@@ -110,10 +163,46 @@ export interface NotificationList {
 }
 
 export interface GlobalSearchResult {
-  announcements: { id: string; title: string; category: string }[];
-  events: { id: string; title: string; location: string }[];
-  resources: { id: string; title: string; course_name: string }[];
-  clubs: { id: string; name: string; slug: string }[];
+  announcements: { id: string; title: string; category: string; published_at?: string }[];
+  courses: {
+    id: string;
+    course_code: string;
+    course_title: string;
+    teacher_name: string;
+    room: string;
+    promotion_label: string;
+    slot_label: string;
+    start_date: string;
+    end_date: string;
+    total_hours: string;
+  }[];
+  events: {
+    id: string;
+    title: string;
+    location: string;
+    category?: string;
+    starts_at?: string;
+  }[];
+  resources: {
+    id: string;
+    title: string;
+    course_name: string;
+    resource_type?: string;
+  }[];
+  clubs: { id: string; name: string; slug: string; category?: string }[];
+}
+
+export interface AssistantSource {
+  label: string;
+  to: string;
+}
+
+export interface AssistantResponse {
+  answer: string;
+  bullets: string[];
+  sources: AssistantSource[];
+  suggestions: string[];
+  disclaimer: string;
 }
 
 function getCsrfToken(): string | null {

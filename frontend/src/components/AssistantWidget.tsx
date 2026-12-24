@@ -1,0 +1,323 @@
+import { FormEvent, KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { LatoucheAvatar } from "@/components/LatoucheAvatar";
+import { apiFetch, AssistantResponse } from "@/lib/api";
+
+interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  bullets?: string[];
+  sources?: { label: string; to: string }[];
+  suggestions?: string[];
+}
+
+const DEFAULT_SUGGESTIONS = [
+  "Mon emploi du temps",
+  "Mes annonces",
+  "Mes prochains examens",
+  "Mes notifications",
+];
+
+export function openPortalAssistant(question?: string) {
+  window.dispatchEvent(
+    new CustomEvent("esih-assistant-open", {
+      detail: { question: question ?? "" },
+    }),
+  );
+}
+
+export function AssistantWidget() {
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const loadingRef = useRef(false);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    setTimeout(() => triggerRef.current?.focus(), 30);
+  }, []);
+
+  const sendQuestion = useCallback(async (rawText: string) => {
+    const text = rawText.trim();
+    if (text.length < 2 || loadingRef.current) return;
+    loadingRef.current = true;
+
+    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", text }]);
+    setInput("");
+    setLoading(true);
+
+    try {
+      const res = await apiFetch<AssistantResponse>("/assistant/ask", {
+        method: "POST",
+        body: JSON.stringify({ question: text }),
+      });
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now()}`,
+          role: "assistant",
+          text: res.answer,
+          bullets: res.bullets,
+          sources: res.sources,
+          suggestions: res.suggestions,
+        },
+      ]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `e-${Date.now()}`,
+          role: "assistant",
+          text: "Je ne parviens pas à joindre le serveur pour le moment. Vous pouvez accéder directement aux sections du portail.",
+          sources: [
+            { label: "Emploi du temps", to: "/emploi-du-temps" },
+            { label: "Annonces", to: "/annonces" },
+            { label: "Calendrier", to: "/calendrier" },
+          ],
+          suggestions: DEFAULT_SUGGESTIONS,
+        },
+      ]);
+    } finally {
+      loadingRef.current = false;
+      setLoading(false);
+      setTimeout(() => inputRef.current?.focus(), 20);
+    }
+  }, []);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        setOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    function onOpenEvent(e: Event) {
+      const custom = e as CustomEvent<{ question?: string }>;
+      setOpen(true);
+      const q = custom.detail?.question?.trim();
+      if (q) void sendQuestion(q);
+    }
+    window.addEventListener("esih-assistant-open", onOpenEvent);
+    return () => window.removeEventListener("esih-assistant-open", onOpenEvent);
+  }, [sendQuestion]);
+
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => inputRef.current?.focus(), 60);
+    const mobile = window.matchMedia("(max-width: 639px)").matches;
+    if (mobile) document.body.style.overflow = "hidden";
+    return () => {
+      clearTimeout(t);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+  }, [messages, loading]);
+
+  function handlePanelKeyDown(e: ReactKeyboardEvent<HTMLElement>) {
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      close();
+      return;
+    }
+    if (e.key !== "Tab" || !panelRef.current) return;
+    const focusables = panelRef.current.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    void sendQuestion(input);
+  }
+
+  const lastAssistantId = [...messages].reverse().find((m) => m.role === "assistant")?.id;
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`assistant-fab${open ? " is-hidden" : ""}`}
+        onClick={() => setOpen(true)}
+        aria-label="Demander à M. Latouche, l'assistant du portail (Ctrl+J)"
+        aria-haspopup="dialog"
+        tabIndex={open ? -1 : 0}
+      >
+        <span className="assistant-spark" aria-hidden="true">
+          <LatoucheAvatar size={30} />
+        </span>
+        <span className="assistant-fab-label">Demander à M. Latouche</span>
+        <kbd className="assistant-kbd" aria-hidden="true">
+          Ctrl J
+        </kbd>
+      </button>
+
+      {open && (
+        <div
+          className="assistant-backdrop"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) close();
+          }}
+        >
+          <section
+            ref={panelRef}
+            className="assistant-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="assistant-title"
+            onKeyDown={handlePanelKeyDown}
+          >
+            <div className="assistant-grab" aria-hidden="true" />
+            <header className="assistant-header">
+              <div className="assistant-header-brand">
+                <span className="assistant-spark assistant-spark-lg" aria-hidden="true">
+                  <LatoucheAvatar size={40} />
+                </span>
+                <div>
+                  <h2 id="assistant-title">M. Latouche</h2>
+                  <p className="assistant-subtitle">Assistant du Portail Étudiant ESIH</p>
+                </div>
+              </div>
+              <button type="button" className="icon-btn" onClick={close} aria-label="Fermer M. Latouche">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+                </svg>
+              </button>
+            </header>
+
+            <div className="assistant-messages" ref={listRef} aria-live="polite">
+              {messages.length === 0 && (
+                <div className="assistant-welcome">
+                  <p className="assistant-welcome-title">Bonjour, je suis M. Latouche. Comment puis-je vous aider ?</p>
+                  <p className="assistant-welcome-text">
+                    Votre prochain cours, une annonce, un examen, une ressource ou un club ESIH.
+                  </p>
+                  <div className="assistant-chips">
+                    {DEFAULT_SUGGESTIONS.map((chip) => (
+                      <button key={chip} type="button" className="assistant-chip" onClick={() => void sendQuestion(chip)}>
+                        {chip}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {messages.map((msg) =>
+                msg.role === "user" ? (
+                  <div key={msg.id} className="assistant-bubble assistant-bubble-user">
+                    {msg.text}
+                  </div>
+                ) : (
+                  <article key={msg.id} className="assistant-bubble assistant-bubble-bot">
+                    <p className="assistant-answer">{msg.text}</p>
+
+                    {msg.bullets && msg.bullets.length > 0 && (
+                      <ul className="assistant-bullets">
+                        {msg.bullets.map((b, i) => (
+                          <li key={i}>{b}</li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {msg.sources && msg.sources.length > 0 && (
+                      <div className="assistant-sources" aria-label="Sources">
+                        {msg.sources.map((src) => (
+                          <Link
+                            key={`${src.to}-${src.label}`}
+                            to={src.to}
+                            className="assistant-source-link"
+                            onClick={() => setOpen(false)}
+                          >
+                            {src.label}
+                            <span aria-hidden="true">→</span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+
+                    {msg.id === lastAssistantId && !loading && msg.suggestions && msg.suggestions.length > 0 && (
+                      <div className="assistant-chips assistant-followups" aria-label="Suggestions">
+                        {msg.suggestions.map((chip) => (
+                          <button
+                            key={chip}
+                            type="button"
+                            className="assistant-chip"
+                            onClick={() => void sendQuestion(chip)}
+                          >
+                            {chip}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </article>
+                ),
+              )}
+
+              {loading && (
+                <div className="assistant-typing" role="status">
+                  <span className="sr-only">Consultation de vos sources ESIH…</span>
+                  <span className="assistant-dot" />
+                  <span className="assistant-dot" />
+                  <span className="assistant-dot" />
+                </div>
+              )}
+            </div>
+
+            <form className="assistant-form" onSubmit={handleSubmit}>
+              <input
+                ref={inputRef}
+                type="text"
+                minLength={2}
+                maxLength={400}
+                placeholder="Posez votre question à M. Latouche…"
+                aria-label="Poser une question à M. Latouche"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                enterKeyHint="send"
+              />
+              <button
+                type="submit"
+                className="assistant-send"
+                disabled={loading || input.trim().length < 2}
+                aria-label="Envoyer la question"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </form>
+            <p className="assistant-disclaimer" role="note">
+              Peut faire des erreurs · Accède uniquement à vos données autorisées · Vérifiez via les sources officielles.
+            </p>
+          </section>
+        </div>
+      )}
+    </>
+  );
+}
