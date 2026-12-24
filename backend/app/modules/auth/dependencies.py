@@ -49,6 +49,27 @@ async def get_current_user(
     return user
 
 
+async def get_optional_current_user(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> User | None:
+    """Retourne l'utilisateur authentifié s'il dispose d'une session valide, sinon None."""
+    token = request.cookies.get(ACCESS_COOKIE_NAME)
+    if not token:
+        return None
+    try:
+        payload = decode_access_token(token)
+        user_id = uuid.UUID(payload["sub"])
+    except (jwt.PyJWTError, KeyError, ValueError):
+        return None
+
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if user is None or user.status != UserStatus.ACTIVE.value:
+        return None
+    return user
+
+
 def verify_csrf(request: Request) -> None:
     """Protection CSRF (double-submit cookie) sur les requêtes mutantes authentifiées."""
     if request.method in {"GET", "HEAD", "OPTIONS"}:

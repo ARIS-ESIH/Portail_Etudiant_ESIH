@@ -80,6 +80,8 @@ class Promotion(Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     label: Mapped[str] = mapped_column(String(80), nullable=False)
     academic_year: Mapped[str] = mapped_column(String(16), nullable=False)
+    # Chaque classe (L1A, L1B, L2, L3, L4/Master 1) occupe une salle attitrée
+    room: Mapped[str | None] = mapped_column(String(64), nullable=True)
     program_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("programs.id", ondelete="RESTRICT"), nullable=False
     )

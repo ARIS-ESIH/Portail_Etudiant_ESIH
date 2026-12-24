@@ -8,6 +8,7 @@ from app.db.session import get_db
 from app.modules.admin.router import router as admin_router
 from app.modules.announcements.models import Announcement, AnnouncementScope, AnnouncementStatus
 from app.modules.announcements.router import router as announcements_router
+from app.modules.assistant.router import router as assistant_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.dependencies import get_current_user
 from app.modules.auth.router import router as auth_router
@@ -18,8 +19,10 @@ from app.modules.events.router import router as events_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.resources.models import Resource, ValidationStatus
 from app.modules.resources.router import router as resources_router
+from app.modules.timetable import service as timetable_service
+from app.modules.timetable.models import CourseModule
 from app.modules.timetable.router import router as timetable_router
-from app.modules.users.models import RoleName, User
+from app.modules.users.models import Promotion, RoleName, User
 from app.modules.users.router import router as users_router
 
 settings = get_settings()
@@ -84,7 +87,14 @@ async def global_search(
             or row.target_scope == AnnouncementScope.GLOBAL.value
             or (user_promo_id is not None and user_promo_id in promo_ids)
         ):
-            announcements.append({"id": str(row.id), "title": row.title, "category": row.category})
+            announcements.append(
+                {
+                    "id": str(row.id),
+                    "title": row.title,
+                    "category": row.category,
+                    "published_at": row.published_at.isoformat(),
+                }
+            )
 
     ev_rows = (
         await db.execute(
@@ -94,9 +104,46 @@ async def global_search(
         )
     ).scalars().all()
     events = [
-        {"id": str(e.id), "title": e.title, "location": e.location}
+        {
+            "id": str(e.id),
+            "title": e.title,
+            "location": e.location,
+            "category": e.category,
+            "starts_at": e.starts_at.isoformat(),
+        }
         for e in ev_rows
         if is_admin or e.promotion_id is None or e.promotion_id == user_promo_id
+    ]
+
+    tt_stmt = (
+        select(CourseModule, Promotion)
+        .join(Promotion, Promotion.id == CourseModule.promotion_id)
+        .where(
+            or_(
+                CourseModule.course_title.ilike(pattern),
+                CourseModule.course_code.ilike(pattern),
+                CourseModule.teacher_name.ilike(pattern),
+            )
+        )
+        .order_by(CourseModule.start_date.desc())
+    )
+    if not is_admin:
+        tt_stmt = tt_stmt.where(CourseModule.promotion_id == user_promo_id)
+    tt_rows = (await db.execute(tt_stmt.limit(10))).all()
+    courses = [
+        {
+            "id": str(c.id),
+            "course_code": c.course_code,
+            "course_title": c.course_title,
+            "teacher_name": c.teacher_name,
+            "room": p.room or "",
+            "promotion_label": p.label,
+            "slot_label": timetable_service.SLOT_LABELS.get(c.slot, c.slot),
+            "start_date": c.start_date.isoformat(),
+            "end_date": timetable_service.end_date(c).isoformat(),
+            "total_hours": str(c.total_hours),
+        }
+        for c, p in tt_rows
     ]
 
     res_rows = (
@@ -110,7 +157,12 @@ async def global_search(
         )
     ).scalars().all()
     resources = [
-        {"id": str(r.id), "title": r.title, "course_name": r.course_name}
+        {
+            "id": str(r.id),
+            "title": r.title,
+            "course_name": r.course_name,
+            "resource_type": r.resource_type,
+        }
         for r in res_rows
     ]
 
@@ -124,10 +176,14 @@ async def global_search(
             .limit(10)
         )
     ).scalars().all()
-    clubs = [{"id": str(c.id), "name": c.name, "slug": c.slug} for c in club_rows]
+    clubs = [
+        {"id": str(c.id), "name": c.name, "slug": c.slug, "category": c.category}
+        for c in club_rows
+    ]
 
     return {
         "announcements": announcements,
+        "courses": courses,
         "events": events,
         "resources": resources,
         "clubs": clubs,
@@ -137,6 +193,7 @@ async def global_search(
 api_v1_router.include_router(auth_router)
 api_v1_router.include_router(users_router)
 api_v1_router.include_router(announcements_router)
+api_v1_router.include_router(assistant_router)
 api_v1_router.include_router(events_router)
 api_v1_router.include_router(timetable_router)
 api_v1_router.include_router(resources_router)

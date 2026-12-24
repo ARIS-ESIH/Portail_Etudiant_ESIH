@@ -180,7 +180,7 @@ async def test_timetable_csv_import_and_student_view(
     client: AsyncClient,
     db_session: AsyncSession,
 ) -> None:
-    promo_l1, _ = await _seed_promotions(db_session)
+    promo_l1, promo_l2 = await _seed_promotions(db_session)
     _, admin_secret = await create_user_with_role(
         db_session, email="admin.tt@esih.edu", role_name=RoleName.ADMIN, enable_totp=True
     )
@@ -203,28 +203,64 @@ async def test_timetable_csv_import_and_student_view(
     csrf = {CSRF_HEADER_NAME: client.cookies[CSRF_COOKIE_NAME]}
 
     csv_content = (
-        "course_code,course_title,teacher_name,room,day_of_week,start_time,end_time,change_note\n"
-        "INF101,Algorithmique,Prof. Jean,Salle A1,1,08:00,10:00,\n"
-        "MAT102,Algèbre linéaire,Prof. Paul,Salle B3,2,10:30,12:30,Changement de salle\n"
+        "course_code,course_title,teacher_name,start_date,hours,slot,intra_mode,change_note\n"
+        "INF101,Algorithmique,Prof. Jean,2027-01-04,30,matin,examen,\n"
+        "MAT102,Algèbre linéaire,Prof. Paul,2027-01-04,30,midi,devoir,Prof. remplacé jeudi\n"
+        "INF103,Programmation C,Prof. Anne,2027-01-18,60,matin,,\n"
     )
     imported = await client.post(
         "/api/v1/timetable/import-csv",
-        data={"promotion_id": str(promo_l1.id), "week_label": "standard", "replace_existing": "true"},
+        data={"promotion_id": str(promo_l1.id), "room": "Salle 101", "replace_existing": "true"},
         files={"file": ("emploi.csv", csv_content.encode("utf-8"), "text/csv")},
         headers=csrf,
     )
-    assert imported.status_code == 201
-    assert imported.json()["imported_count"] == 2
+    assert imported.status_code == 201, imported.text
+    assert imported.json()["imported_count"] == 3
 
-    # L'étudiant L1 consulte son emploi du temps sans préciser promotion_id
+    # Deux matières sur le même créneau qui se chevauchent : refus explicite
+    clash = (
+        "course_code,course_title,teacher_name,start_date,hours,slot\n"
+        "A1,Cours A,Prof. A,2027-01-04,60,matin\n"
+        "B1,Cours B,Prof. B,2027-01-11,30,matin\n"
+    )
+    refused = await client.post(
+        "/api/v1/timetable/import-csv",
+        data={"promotion_id": str(promo_l1.id), "replace_existing": "false"},
+        files={"file": ("clash.csv", clash.encode("utf-8"), "text/csv")},
+        headers=csrf,
+    )
+    assert refused.status_code == 400
+    not_monday = await client.post(
+        "/api/v1/timetable/import-csv",
+        data={"promotion_id": str(promo_l1.id)},
+        files={"file": ("bad.csv", b"course_code,course_title,teacher_name,start_date,hours,slot\n"
+                        b"X1,Cours X,Prof. X,2027-01-06,30,matin\n", "text/csv")},
+        headers=csrf,
+    )
+    assert not_monday.status_code == 400
+
+    # L'étudiant L1 consulte la semaine du 4 janvier sans préciser sa classe
     await client.post(
         "/api/v1/auth/login",
         json={"email": "etudiant.tt@esih.edu", "password": "SuperSecret#2027"},
     )
-    tt = await client.get("/api/v1/timetable")
-    assert tt.status_code == 200
-    entries = tt.json()
-    assert len(entries) == 2
-    assert entries[0]["course_code"] == "INF101"
-    assert entries[1]["change_note"] == "Changement de salle"
+    week = await client.get("/api/v1/timetable", params={"week_start": "2027-01-06"})
+    assert week.status_code == 200
+    data = week.json()
+    assert data["promotion"]["room"] == "Salle 101"
+    assert data["week_start"] == "2027-01-04"
+    sessions = data["sessions"]
+    assert len(sessions) == 10  # 5 jours × 2 créneaux
+    assert sessions[0]["course_code"] == "INF101" and sessions[0]["start_time"] == "08:00:00"
+    assert sessions[1]["course_code"] == "MAT102" and sessions[1]["start_time"] == "11:00:00"
+    friday = [s for s in sessions if s["date"] == "2027-01-08"]
+    assert {s["kind"] for s in friday} == {"intra", "intra_devoir"}
 
+    # Semaine 2 : le vendredi est la journée des finaux, sans cours
+    week2 = (await client.get("/api/v1/timetable", params={"week_start": "2027-01-11"})).json()["sessions"]
+    final_day = [s for s in week2 if s["date"] == "2027-01-15"]
+    assert final_day and all(s["kind"] == "final" for s in final_day)
+
+    # Un étudiant ne peut pas consulter une autre classe
+    other = await client.get("/api/v1/timetable", params={"promotion_id": str(promo_l2.id), "week_start": "2027-01-04"})
+    assert other.json()["promotion"]["id"] == str(promo_l1.id)

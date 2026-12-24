@@ -21,6 +21,7 @@ class PromotionOut(BaseModel):
     id: uuid.UUID
     label: str
     academic_year: str
+    room: str | None = None
     program_id: uuid.UUID
 
 
