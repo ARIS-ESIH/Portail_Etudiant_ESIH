@@ -25,9 +25,51 @@ qui lui donne une vue complète du code avant les finitions.
 
 **Relecture :** chaque PR est relue par l'une des deux autres personnes, en alternant, pour que chacun
 voie passer le code de tout le monde. Sass-1 relit en priorité pendant les étapes 1 et 2. Une PR qui modifie un
-contrat d'API (section 3) est relue par les deux autres.
+contrat d'API (section 4) est relue par les deux autres.
 
-## 2. Étapes
+## 2. Qui commence, et dans quel ordre
+
+### Le coup d'envoi : Sass-1
+
+C'est **Sass-1 qui lance la V2**, avant que quiconque écrive du code :
+
+1. Envoyer à l'ESIH la demande des documents du corpus et de leurs autorisations (sans eux, Matino est bloqué à M-2).
+2. Réunir l'équipe pour trancher les décisions de la section 7 (matériel, modèle, conservation des conversations).
+3. Créer la branche `develop` et une fiche GitHub par tâche de ce plan.
+4. Annoncer le départ : « la V2 commence ».
+
+### Ensuite : Stéphane et Matino démarrent en même temps
+
+| Ordre | Stéphane | Matino | Sass-1 |
+| :--- | :--- | :--- | :--- |
+| **1er** | Rédige les deux contrats d'API (section 4) | Rédige le contrat du format d'affichage (section 4) | Valide les trois contrats |
+| **2e** | ST-1 : base PostgreSQL + pgvector | M-1 : maquette du panneau sur une fausse API | Relit les PR, suit la demande ESIH |
+| **3e** | ST-2 : ingestion des documents | M-2 : inventaire du corpus (dès réception des documents), puis M-3 : choix du modèle | Relit les PR |
+| **4e** | ST-3 : service d'IA isolé | M-4 : recherche dans le corpus | Relit les PR |
+| **5e** | ST-4 : génération des réponses, puis ST-5 : API en streaming | M-5 : panneau branché sur la vraie API | Relit les PR |
+| **6e** | ST-6 : routage V1 / IA, puis ST-7 : historique | M-6 : administration du corpus, puis M-7 : jours fériés | **Commence** S-1 : avis pouce haut/bas, puis S-2 : protection de l'IA |
+| **7e** | Corrections, tests de bout en bout | Corrections, tests de bout en bout | S-3 : évaluation et réglage, S-4 : finitions, S-5 : finaux et matières, S-6 : sécurité |
+| **Fin** | Corrections demandées par la recette | Corrections demandées par la recette | S-7 : recette et version `v2.0.0` |
+
+### Les passages de relais
+
+Chacun prévient les deux autres dès qu'une tâche de cette liste est fusionnée dans `develop` :
+
+| Quand ceci est terminé… | …ceci peut commencer |
+| :--- | :--- |
+| Les trois contrats validés | Tout le reste (personne ne code avant) |
+| ST-1 (base pgvector) | ST-2 (ingestion) et M-4 (recherche) |
+| M-2 (corpus inventorié) + ST-2 (ingestion) | M-4 sur les vrais documents |
+| M-3 (modèle choisi) | ST-3 et ST-4 (service d'IA et génération) |
+| ST-5 (API en streaming) | M-5 (panneau branché) et ST-7 (historique) |
+| M-5 (panneau branché) + M-6 (admin du corpus) | **S-1 (avis), début de la touche finale** |
+| M-4 (recherche) + ST-4 (génération) | S-2 (protection de l'IA) et S-3 (évaluation) |
+| Toutes les tâches ST et M | S-6 (revue de sécurité) puis S-7 (recette) |
+
+Si une tâche attendue tarde, on ne reste pas bloqué : le panneau continue sur la fausse API (M-1), la
+recherche sur une base locale, et chacun avance sur sa tâche suivante.
+
+## 3. Étapes
 
 Pas de dates : on passe à l'étape suivante dès que la précédente est atteinte. Un point rapide régulier
 permet de vérifier où en est chacun et de débloquer ce qui doit l'être.
@@ -40,9 +82,9 @@ permet de vérifier où en est chacun et de débloquer ce qui doit l'être.
 | 4 — Touche finale | Évaluation sur 200 questions atteinte, finitions, revue de sécurité, tests de bout en bout |
 | Stabilisation | Corrections uniquement, recette sur staging, étiquette `v2.0.0` |
 
-## 3. Contrats à fixer ensemble à l'étape 1
+## 4. Contrats à fixer ensemble à l'étape 1
 
-Les trois contrats sont écrits pendant l'étape 1 et validés par les trois personnes. Ensuite, personne n'attend
+C'est la toute première chose à faire après le coup d'envoi. Les trois contrats sont validés par les trois personnes. Ensuite, personne n'attend
 personne : le panneau avance sur une fausse API, l'IA sur un script local.
 
 | Contrat | Contenu | Rédigé par | Validé par |
@@ -53,7 +95,7 @@ personne : le panneau avance sur une fausse API, l'IA sur un script local.
 
 Le résultat est consigné dans une fiche de décision `docs/decisions/D-005-contrats-api-assistant.md`.
 
-## 4. Tâches par personne
+## 5. Tâches par personne
 
 Chaque ligne correspond à une fiche (issue) GitHub, créée avec le modèle « Tâche ». L'identifiant (ST-1,
 M-3, S-2…) est repris dans le titre de la fiche et dans le nom de la branche, par exemple
@@ -105,14 +147,14 @@ d'accueil), animer les points d'avancement, relire les PR des étapes 1 et 2.
 | :--- | :--- | :--- |
 | T-1 | Tests de bout en bout dans la CI : chacun écrit ceux de ses fonctionnalités (connexion, emploi du temps, M. Latouche, déconnexion…) | Les trois, au fil des étapes |
 
-## 5. Dépendances à surveiller
+## 6. Dépendances à surveiller
 
 - **M-5 dépend de ST-5**, qui dépend de ST-3 et ST-4 : si l'API prend du retard, le panneau continue sur la fausse API de M-1.
 - **ST-2 et M-4 dépendent de ST-1** (pgvector) : en attendant, travailler sur une base locale.
 - **M-2 dépend de l'ESIH** : la demande de documents (coordination de Sass-1) doit partir avant même le début de la V2.
 - **La touche finale dépend des fondations** : S-1 a besoin de M-5 et M-6 ; S-3 a besoin de M-4 et ST-4. Toute fonctionnalité de Stéphane ou Matino doit donc être terminée à la fin de l'étape 3, sinon la touche finale déborde sur la stabilisation.
 
-## 6. Décisions à prendre avant de commencer
+## 7. Décisions à prendre avant de commencer
 
 À trancher ensemble (voir [D-001](decisions/D-001-open-decisions-v0-v1.md)) :
 
