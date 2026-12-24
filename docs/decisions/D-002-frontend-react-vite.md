@@ -25,5 +25,5 @@ Retenir **ReactJS + Vite + TypeScript + React Router** pour le dossier `frontend
 - En V3, la PWA sera ajoutée via `vite-plugin-pwa` et un service worker dédié.
 
 ## Date de réexamen
-Fin du pilote V1 (avril 2027).
+Fin du pilote V1.
 

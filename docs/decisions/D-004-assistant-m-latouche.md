@@ -22,4 +22,4 @@ Le brief UI premium prévoyait un nom provisoire « Demander à … ». L'équip
 - La ligne « Nom de l'assistant IA » de D-001 passe à « Proposé ».
 
 ## Date de réexamen
-Avant l'annonce publique de la V2 (mai 2027).
+Avant l'annonce publique de la V2.

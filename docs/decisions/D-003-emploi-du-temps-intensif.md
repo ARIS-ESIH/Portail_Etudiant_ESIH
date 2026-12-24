@@ -37,4 +37,4 @@ par `backend/app/modules/timetable/service.py`. Un jour de final, la classe ne s
 - Non géré en V1 : congés et jours fériés, heure et salle propres à chaque épreuve finale.
 
 ## Date de réexamen
-Après le pilote V1 (avril 2027).
+Après le pilote V1.
