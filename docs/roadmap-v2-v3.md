@@ -2,8 +2,8 @@
 
 Ce document prépare le travail à trois personnes sur les versions V2 et V3. Le périmètre de chaque version
 reprend la documentation de référence ([ARIS_Portail_Etudiant_Documentation.pdf](../ARIS_Portail_Etudiant_Documentation.pdf),
-sections 6.4 et 6.5). **Les rôles ne sont pas encore attribués** : ils seront décidés ensemble, puis inscrits
-dans le tableau ci-dessous et dans `.github/CODEOWNERS`.
+sections 6.4 et 6.5). Les pistes sont attribuées (tableau de la section 4) ; le détail des tâches de la V2
+par personne et par sprint est dans [plan-v2.md](plan-v2.md).
 
 ## 1. Point de départ : état de la V1
 
@@ -43,16 +43,16 @@ Objectif : M. Latouche répond aux questions sur les **documents publics** de l'
 - Notes en lecture seule, uniquement avec accord écrit de l'ESIH et revue de sécurité renforcée.
 - 2FA proposée à tous.
 
-## 4. Pistes de travail (rôles à attribuer)
+## 4. Pistes de travail
 
 Trois pistes, une par personne. Chaque piste a un **responsable** et un **binôme de relecture**, pour qu'au
 moins deux personnes connaissent chaque module (facteur bus).
 
 | Piste | Périmètre principal | Dossiers | Responsable | Binôme de relecture |
 | :--- | :--- | :--- | :--- | :--- |
-| **A — IA** | Corpus, RAG, choix du modèle, évaluation, affinage (V3) | `ai/`, `backend/app/modules/assistant` | _À attribuer_ | _À attribuer_ |
-| **B — Backend & données** | API, base de données, migrations, sécurité, notifications poussées, module notes | `backend/`, `infra/` | _À attribuer_ | _À attribuer_ |
-| **C — Frontend & expérience** | Interface de conversation, PWA et hors ligne, créole, accessibilité | `frontend/` | _À attribuer_ | _À attribuer_ |
+| **A — IA** | Corpus, RAG, choix du modèle, évaluation, affinage (V3) | `ai/`, `backend/app/modules/assistant` | Sass-1 (et coordination) | Stéphane |
+| **B — Backend & données** | API, base de données, migrations, sécurité, notifications poussées, module notes | `backend/`, `infra/` | Stéphane | Matino |
+| **C — Frontend & expérience** | Interface de conversation, PWA et hors ligne, créole, accessibilité | `frontend/` | Matino | Sass-1 |
 
 Points de contact entre les pistes, à décider tôt :
 
@@ -62,7 +62,7 @@ Points de contact entre les pistes, à décider tôt :
 
 ## 5. Premières actions de l'équipe
 
-1. Se répartir les pistes et remplir le tableau ci-dessus et `.github/CODEOWNERS`.
+1. ~~Se répartir les pistes~~ (fait, voir [plan-v2.md](plan-v2.md)) ; compléter `.github/CODEOWNERS` avec les identifiants GitHub de Stéphane et Matino.
 2. Activer la protection des branches sur GitHub (voir [contributing.md](contributing.md#4-protection-des-branches-github)).
 3. Créer la branche `develop` sur GitHub et y faire partir toutes les branches de travail.
 4. Ouvrir une fiche (issue) par tâche de la V2 à partir des modèles du dépôt.

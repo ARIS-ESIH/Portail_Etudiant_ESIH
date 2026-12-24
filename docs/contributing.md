@@ -17,7 +17,7 @@
    - Types : `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `security`
    - Exemple : `feat(auth): add argon2id password hashing and email verification`
 4. Ouvrir une Pull Request : la CI exécute automatiquement les tests, le lint et l'audit des dépendances.
-5. **Revue obligatoire** par au moins un membre (incluant une vérification sécurité). Le binôme de relecture de la piste concernée est sollicité en priorité (voir [roadmap-v2-v3.md](roadmap-v2-v3.md#4-pistes-de-travail-rôles-à-attribuer)).
+5. **Revue obligatoire** par au moins un membre (incluant une vérification sécurité). Le binôme de relecture de la piste concernée est sollicité en priorité (voir [roadmap-v2-v3.md](roadmap-v2-v3.md#4-pistes-de-travail)).
 6. Fusion par « Squash and merge » une fois la CI verte et la revue approuvée.
 
 ## 3. Définition de « terminé » (Definition of Done — Section 8.3)
@@ -59,5 +59,10 @@ npm run build
 
 ## 6. Répartition des rôles
 
-Les trois pistes (IA, Backend & données, Frontend & expérience) et leurs responsables sont décrites dans
-[roadmap-v2-v3.md](roadmap-v2-v3.md). Une fois les rôles attribués, mettre à jour `.github/CODEOWNERS`.
+| Personne | Piste | Relit |
+| :--- | :--- | :--- |
+| Sass-1 | A — IA, coordination | Frontend (Matino) |
+| Stéphane | B — Backend & données | IA (Sass-1) |
+| Matino | C — Frontend & expérience | Backend (Stéphane) |
+
+Détail des tâches de la V2 : [plan-v2.md](plan-v2.md). Pistes et périmètres : [roadmap-v2-v3.md](roadmap-v2-v3.md).
