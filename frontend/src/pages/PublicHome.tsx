@@ -47,7 +47,7 @@ const LIFE_SERVICES = [
   {
     to: "/clubs",
     title: "Clubs",
-    description: "ARIS, Cybersécurité et la vie associative du campus.",
+    description: "ARIS, CIPHER (cybersécurité) et la vie associative du campus.",
   },
   {
     to: "/recherche",

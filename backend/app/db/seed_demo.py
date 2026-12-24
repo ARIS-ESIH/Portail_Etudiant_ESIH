@@ -16,6 +16,20 @@ from app.modules.resources.models import Resource, ResourceType, ValidationStatu
 from app.modules.timetable.models import CourseModule, IntraMode, ModuleSlot
 from app.modules.users.models import Profile, Program, Promotion, Role, RoleName, User, UserStatus
 
+CIPHER_NAME = "CIPHER — Cybersecurity Initiative for Protection, Hacking, Education & Research"
+
+
+async def rename_legacy_club(db) -> None:
+    """Bases locales créées avant le renommage : « Club Cybersécurité ESIH » devient CIPHER."""
+    club = (await db.execute(select(Club).where(Club.slug == "cybersecurite"))).scalar_one_or_none()
+    if club is not None:
+        club.name = CIPHER_NAME
+        club.slug = "cipher"
+        club.category = "cybersécurité"
+        await db.commit()
+        print("Club renommé en CIPHER.")
+
+
 # Classes ESIH (filière Informatique) et salle attitrée de chacune
 CLASS_ROOMS = {
     "L1A": "Salle 101",
@@ -112,6 +126,7 @@ async def seed() -> None:
         ).scalar_one_or_none()
         if existing is not None:
             print("Données de démonstration déjà présentes.")
+            await rename_legacy_club(db)
             await seed_timetable(db)
             return
 
@@ -218,9 +233,9 @@ async def seed() -> None:
                     manager_id=teacher.id,
                 ),
                 Club(
-                    name="Club Cybersécurité ESIH",
-                    slug="cybersecurite",
-                    category="securite",
+                    name=CIPHER_NAME,
+                    slug="cipher",
+                    category="cybersécurité",
                     description="Ateliers CTF, bonnes pratiques de sécurité applicative et défense réseau.",
                     manager_id=teacher.id,
                 ),

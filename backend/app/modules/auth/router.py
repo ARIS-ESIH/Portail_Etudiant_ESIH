@@ -47,7 +47,7 @@ from app.modules.auth.schemas import (
     TotpVerifyRequest,
     VerifyEmailRequest,
 )
-from app.modules.users.models import Profile, Role, RoleName, User, UserStatus
+from app.modules.users.models import Profile, Promotion, Role, RoleName, User, UserStatus
 
 router = APIRouter(prefix="/auth", tags=["Authentification"])
 
@@ -148,6 +148,15 @@ async def register(
             detail="Un compte existe déjà pour cette adresse institutionnelle.",
         )
 
+    promotion = (
+        await db.execute(select(Promotion).where(Promotion.id == payload.promotion_id))
+    ).scalar_one_or_none()
+    if promotion is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Classe inconnue : choisissez votre niveau dans la liste.",
+        )
+
     role_result = await db.execute(select(Role).where(Role.name == RoleName.STUDENT.value))
     student_role = role_result.scalar_one_or_none()
     if student_role is None:
@@ -163,8 +172,8 @@ async def register(
     )
     user.profile = Profile(
         display_name=payload.display_name.strip(),
-        program_id=payload.program_id,
-        promotion_id=payload.promotion_id,
+        program_id=promotion.program_id,
+        promotion_id=promotion.id,
     )
     db.add(user)
     await db.flush()

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import uuid
+
 import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,8 +12,19 @@ from app.modules.auth.dependencies import (
     CSRF_HEADER_NAME,
     REFRESH_COOKIE_NAME,
 )
-from app.modules.users.models import RoleName
+from app.modules.users.models import Program, Promotion, RoleName
 from tests.conftest import create_user_with_role, make_totp_code
+
+
+async def _seed_class(db: AsyncSession) -> Promotion:
+    prog = Program(code="INFO", label="Sciences Informatiques")
+    db.add(prog)
+    await db.flush()
+    promo = Promotion(label="L1A", academic_year="2026-2027", program_id=prog.id, room="Salle 101")
+    db.add(promo)
+    await db.commit()
+    await db.refresh(promo)
+    return promo
 
 
 @pytest.mark.asyncio
@@ -22,6 +35,7 @@ async def test_register_rejects_non_institutional_email(client: AsyncClient) -> 
             "email": "etudiant@gmail.com",
             "password": "BonMotDePasse#2027",
             "display_name": "Jean Baptiste",
+            "promotion_id": str(uuid.uuid4()),
         },
     )
     assert response.status_code == 400
@@ -35,22 +49,25 @@ async def test_register_rejects_common_password(client: AsyncClient) -> None:
             "email": "jean.baptiste@esih.edu",
             "password": "motdepasse123",
             "display_name": "Jean Baptiste",
+            "promotion_id": str(uuid.uuid4()),
         },
     )
     assert response.status_code == 400
 
 
 @pytest.mark.asyncio
-async def test_full_auth_lifecycle_and_refresh_rotation(client: AsyncClient) -> None:
+async def test_full_auth_lifecycle_and_refresh_rotation(client: AsyncClient, db_session: AsyncSession) -> None:
+    promo = await _seed_class(db_session)
+    base = {"email": "marie.pierre@esih.edu", "password": "MonMotDePasseSolide#2027", "display_name": "Marie Pierre"}
+
+    # 0. La classe est obligatoire et doit exister
+    missing = await client.post("/api/v1/auth/register", json=base)
+    assert missing.status_code == 422
+    unknown = await client.post("/api/v1/auth/register", json={**base, "promotion_id": str(uuid.uuid4())})
+    assert unknown.status_code == 400
+
     # 1. Inscription
-    reg = await client.post(
-        "/api/v1/auth/register",
-        json={
-            "email": "marie.pierre@esih.edu",
-            "password": "MonMotDePasseSolide#2027",
-            "display_name": "Marie Pierre",
-        },
-    )
+    reg = await client.post("/api/v1/auth/register", json={**base, "promotion_id": str(promo.id)})
     assert reg.status_code == 201
     token = reg.json()["dev_verification_token"]
     assert token is not None
@@ -84,6 +101,8 @@ async def test_full_auth_lifecycle_and_refresh_rotation(client: AsyncClient) -> 
     me = await client.get("/api/v1/users/me")
     assert me.status_code == 200
     assert me.json()["display_name"] == "Marie Pierre"
+    assert me.json()["promotion_id"] == str(promo.id)
+    assert me.json()["program_id"] == str(promo.program_id)
 
     # 6. Mise à jour du profil exige CSRF
     no_csrf = await client.patch("/api/v1/users/me", json={"display_name": "Marie P."})

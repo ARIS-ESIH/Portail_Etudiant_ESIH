@@ -91,9 +91,8 @@ export function Layout() {
       <header className="site-header">
         <div className="container header-inner">
           <Link to="/" className="brand" aria-label="ESIH — Portail Étudiant, accueil">
-            <EsihBrandMark size={40} />
+            <EsihBrandMark height={30} />
             <span className="brand-text">
-              <span className="brand-eyebrow">ESIH</span>
               <span className="brand-title">Portail Étudiant</span>
             </span>
           </Link>
@@ -196,9 +195,8 @@ export function Layout() {
           >
             <div className="drawer-header">
               <div className="brand">
-                <EsihBrandMark size={34} />
+                <EsihBrandMark height={28} alt="ESIH" />
                 <span className="brand-text">
-                  <span className="brand-eyebrow">ESIH</span>
                   <span className="brand-title">Portail Étudiant</span>
                 </span>
               </div>
@@ -259,9 +257,9 @@ export function Layout() {
         <div className="container footer-grid">
           <div>
             <div className="footer-brand">
-              <EsihBrandMark size={34} />
+              <EsihBrandMark height={34} alt="ESIH — École Supérieure d'Infotronique d'Haïti" />
               <div>
-                <strong>ESIH — Portail Étudiant</strong>
+                <strong>Portail Étudiant</strong>
                 <p className="muted" style={{ margin: "0.15rem 0 0", fontSize: "0.82rem" }}>
                   École Supérieure d&apos;Infotronique d&apos;Haïti
                 </p>

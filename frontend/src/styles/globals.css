@@ -893,7 +893,7 @@ body {
   }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1400px) {
   .sys-label-desktop {
     display: inline;
   }
@@ -2301,16 +2301,72 @@ body {
     gap: 0.45rem;
   }
 
-  .brand .esih-crest {
-    width: 34px;
-    height: 34px;
-  }
-
   .brand-text .brand-title {
     font-size: 0.92rem;
   }
 
   .system-actions {
     gap: 0;
+  }
+}
+
+.form-field small {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+}
+
+/* Logo officiel ESIH sur plaque blanche (en-tête, menu mobile, pied de page) */
+.esih-logo-plate {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0.3rem 0.55rem;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.esih-logo-img {
+  display: block;
+  width: auto;
+}
+
+.brand .brand-text {
+  padding-left: 0.1rem;
+}
+
+/* Mobile : le logo seul (le lien garde son nom accessible « ESIH — Portail Étudiant ») */
+@media (max-width: 479px) {
+  .site-header .brand .brand-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .site-header .brand .esih-logo-img {
+    height: 28px;
+  }
+
+  .site-header .brand .esih-logo-plate {
+    padding: 0.25rem 0.45rem;
+  }
+}
+
+/* Le menu bureau ne passe jamais sur deux lignes */
+.desktop-nav a {
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) and (max-width: 1179px) {
+  .site-header .brand .brand-text {
+    display: none;
+  }
+
+  .desktop-nav a {
+    padding-inline: 0.6rem;
   }
 }

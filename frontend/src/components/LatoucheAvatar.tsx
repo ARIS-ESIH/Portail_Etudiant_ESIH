@@ -67,8 +67,8 @@ export function LatoucheAvatar({ size = 32, title }: { size?: number; title?: st
         <path d="M46 92.5c4 6.5 10 10 18 10s14-3.5 18-10" fill="none" stroke="#A41E37" strokeWidth="3" />
 
         {/* Logo officiel ESIH (spirale) : côté gauche de la poitrine */}
-        <svg x="71" y="101" width="22" height="15" viewBox="0 12 292 196" preserveAspectRatio="xMidYMid meet">
-          <image href="/images/esih-logo-officiel.png" x="0" y="0" width="750" height="215" />
+        <svg x="71" y="101" width="22" height="15" viewBox="0 4 192 136" preserveAspectRatio="xMidYMid meet">
+          <image href="/images/esih-logo.png" x="0" y="0" width="500" height="144" />
         </svg>
 
         {/* Oreilles */}

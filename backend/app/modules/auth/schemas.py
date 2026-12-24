@@ -9,8 +9,8 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=10, max_length=128)
     display_name: str = Field(min_length=2, max_length=120)
-    program_id: uuid.UUID | None = None
-    promotion_id: uuid.UUID | None = None
+    # Classe de l'étudiant (L1A, L1B, L2, L3, L4) : obligatoire à l'inscription
+    promotion_id: uuid.UUID
 
 
 class RegisterResponse(BaseModel):
