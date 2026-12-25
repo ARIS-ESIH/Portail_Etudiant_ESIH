@@ -47,3 +47,7 @@ Thumbs.db
 *.swp
 *.swo
 
+
+# Sauvegardes et secrets d'exploitation : jamais dans Git
+/backups/
+/secrets/

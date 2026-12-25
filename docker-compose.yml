@@ -23,10 +23,14 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-aris_portal}:${POSTGRES_PASSWORD:-changeme_local_only}@db:5432/${POSTGRES_DB:-aris_portal}
+      # Derrière Caddy : seule l'adresse ajoutée par le proxy est prise en compte (limitation de débit)
+      TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:-1}
+      CLAMAV_HOST: ${CLAMAV_HOST:-clamav}
     volumes:
       - uploads_data:/var/lib/aris-portal/uploads
     ports:
-      - "8000:8000"
+      # Lié à la machine locale : en production, tout passe par Caddy (HTTPS + en-têtes de sécurité)
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -44,7 +48,7 @@ services:
     env_file:
       - .env
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       backend:
         condition: service_healthy
@@ -65,9 +69,48 @@ services:
       - frontend
       - backend
 
+  # Antivirus des téléversements (annexe C, point 7). Premier démarrage : quelques minutes (signatures).
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    volumes:
+      - clamav_data:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      start_period: 300s
+      retries: 3
+
+  # Sauvegarde chiffrée et test de restauration (annexe C, point 10), lancés par le planificateur de l'hôte :
+  #   docker compose --profile backup run --rm backup                   (sauvegarde)
+  #   docker compose --profile backup run --rm backup restore-test.sh   (test de restauration)
+  backup:
+    build:
+      context: .
+      dockerfile: infra/backup.Dockerfile
+    profiles: ["backup"]
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-aris_portal}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-changeme_local_only}
+      PGDATABASE: ${POSTGRES_DB:-aris_portal}
+      BACKUP_DIR: /backups
+      UPLOADS_DIR: /var/lib/aris-portal/uploads
+      BACKUP_PASSPHRASE_FILE: /run/secrets/backup_passphrase
+      RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+    volumes:
+      - ${BACKUP_HOST_DIR:-./backups}:/backups
+      - uploads_data:/var/lib/aris-portal/uploads:ro
+      - ${BACKUP_PASSPHRASE_HOST_FILE:-./secrets/backup_passphrase}:/run/secrets/backup_passphrase:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   uploads_data:
   caddy_data:
   caddy_config:
+  clamav_data:
 
