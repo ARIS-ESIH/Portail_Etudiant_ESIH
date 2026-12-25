@@ -69,15 +69,38 @@ npm run dev
 Le jeu de démonstration crée les classes L1A, L1B, L2, L3 et L4 (Master 1) avec leur salle, et un planning
 intensif positionné autour de la date du jour.
 
-**Administrateur :** il n'y a pas de compte admin de démonstration, car un administrateur doit avoir la double
-authentification. Créez-le (avec sa 2FA) par :
+### Tester le compte administrateur (pour l'équipe)
 
-```bash
-cd backend
-uv run python -m app.cli.create_admin --email admin.demo@esih.edu --name "Administration ESIH"
-```
+Il n'y a pas de compte administrateur partagé dans le dépôt : un administrateur doit avoir la double
+authentification (2FA), et chaque membre de l'équipe crée le sien sur sa machine, dans sa propre base locale.
 
-Ajoutez la clé affichée dans une application d'authentification, puis connectez-vous avec le code à 6 chiffres.
+1. Lancer le backend une première fois (étapes ci-dessus), puis créer son administrateur :
+
+   ```bash
+   cd backend
+   uv run python -m app.cli.create_admin --email prenom.admin@esih.edu --name "Prénom (admin)"
+   ```
+
+   L'adresse doit finir par `@esih.edu`, mais elle n'a pas besoin d'exister : en local, aucun courriel n'est
+   envoyé. Le script demande un mot de passe (10 caractères minimum), puis affiche une **clé 2FA**.
+
+2. Ajouter cette clé dans une application d'authentification sur son téléphone (Google Authenticator, Aegis,
+   2FAS, Microsoft Authenticator… : « Saisir une clé de configuration »).
+   Sans téléphone sous la main, le code du moment s'obtient aussi par :
+
+   ```bash
+   uv run python -c "import pyotp; print(pyotp.TOTP('COLLER_LA_CLÉ_ICI').now())"
+   ```
+
+3. Se connecter sur http://localhost:3000/connexion avec l'adresse, le mot de passe et le code à 6 chiffres
+   (il change toutes les 30 secondes). Le menu **Admin** apparaît : comptes et rôles, import du planning
+   intensif (CSV), retours des étudiants et journal d'audit. Les boutons **Modifier** et **Archiver** des
+   annonces sont aussi disponibles.
+
+Clé perdue ? Relancer la même commande : elle génère une nouvelle clé pour le compte existant.
+
+Sur un serveur partagé (staging, production), chaque personne a **son propre** compte administrateur, créé
+de la même façon : ne jamais partager un compte, sinon le journal d'audit ne dit plus qui a fait quoi.
 
 ## Emploi du temps intensif
 

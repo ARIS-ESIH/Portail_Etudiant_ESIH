@@ -53,6 +53,7 @@ function WelcomeSession({ label, session, today }: { label: string; session: Tim
 export function AssistantWidget() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  const [compact, setCompact] = useState(false);
   const [overview, setOverview] = useState<TimetableOverview | null>(null);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -114,6 +115,25 @@ export function AssistantWidget() {
       setLoading(false);
       setTimeout(() => inputRef.current?.focus(), 20);
     }
+  }, []);
+
+  // Sur ordinateur : le bouton se replie en rond quand on descend dans la page, se déplie quand on remonte
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (y < 120) setCompact(false);
+        else if (Math.abs(y - lastY) > 8) setCompact(y > lastY);
+        lastY = y;
+        ticking = false;
+      });
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
@@ -213,7 +233,7 @@ export function AssistantWidget() {
       <button
         ref={triggerRef}
         type="button"
-        className={`assistant-fab${open ? " is-hidden" : ""}`}
+        className={`assistant-fab${open ? " is-hidden" : ""}${compact ? " is-compact" : ""}`}
         onClick={() => setOpen(true)}
         aria-label="Demander à M. Latouche, l'assistant du portail (Ctrl+J)"
         aria-haspopup="dialog"

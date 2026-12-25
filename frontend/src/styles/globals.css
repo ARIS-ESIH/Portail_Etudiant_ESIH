@@ -1876,10 +1876,58 @@ body {
   }
 }
 
-@media (max-width: 639px) {
+/*
+ * Bouton rond (photo seule) : sur téléphone et tablette, et sur ordinateur pendant le défilement vers le bas,
+ * pour ne jamais masquer le contenu. Le libellé reste annoncé aux lecteurs d'écran (aria-label du bouton).
+ */
+.assistant-fab.is-compact {
+  gap: 0;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  background: var(--esih-crimson);
+}
+
+.assistant-fab.is-compact .assistant-fab-label,
+.assistant-fab.is-compact .assistant-kbd {
+  display: none;
+}
+
+.assistant-fab.is-compact .assistant-spark {
+  width: 46px;
+  height: 46px;
+  box-shadow: none;
+}
+
+.assistant-fab.is-compact .latouche-avatar {
+  width: 46px;
+  height: 46px;
+}
+
+@media (max-width: 1023px) {
   .assistant-fab {
-    height: 44px;
-    font-size: 0.85rem;
+    gap: 0;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    justify-content: center;
+    border: 2px solid #ffffff;
+    background: var(--esih-crimson);
+  }
+  .assistant-fab-label {
+    display: none;
+  }
+  .assistant-fab .assistant-spark,
+  .assistant-fab .latouche-avatar {
+    width: 46px;
+    height: 46px;
+    box-shadow: none;
+  }
+  /* Laisse de la place sous le dernier contenu pour qu'il ne reste pas caché derrière le bouton */
+  main {
+    padding-bottom: 5rem;
   }
 }
 
