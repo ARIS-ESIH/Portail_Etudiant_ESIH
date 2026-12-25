@@ -18,7 +18,9 @@ from fastapi.responses import FileResponse
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.antivirus import AntivirusUnavailable, scan_bytes
 from app.core.config import get_settings
+from app.core.text import normalize_label
 from app.db.session import get_db
 from app.modules.audit.service import record_audit
 from app.modules.auth.dependencies import get_current_user, require_roles, verify_csrf
@@ -28,6 +30,7 @@ from app.modules.resources.schemas import (
     ResourceOut,
     ResourceValidateRequest,
 )
+from app.modules.timetable.teaching import teaching_of
 from app.modules.users.models import RoleName, User
 
 router = APIRouter(prefix="/resources", tags=["Ressources pédagogiques"])
@@ -35,6 +38,33 @@ router = APIRouter(prefix="/resources", tags=["Ressources pédagogiques"])
 ALLOWED_EXTENSIONS: frozenset[str] = frozenset(
     {".pdf", ".ppt", ".pptx", ".doc", ".docx", ".txt", ".md", ".zip", ".png", ".jpg", ".jpeg"}
 )
+# Signatures attendues au début du fichier, pour refuser un exécutable renommé en .pdf (annexe C, point 7)
+OLE_SIGNATURE = bytes.fromhex("D0CF11E0A1B11AE1")
+MAGIC_BYTES: dict[str, tuple[bytes, ...]] = {
+    ".pdf": (b"%PDF-",),
+    ".png": (b"\x89PNG\r\n\x1a\n",),
+    ".jpg": (b"\xff\xd8\xff",),
+    ".jpeg": (b"\xff\xd8\xff",),
+    ".zip": (b"PK\x03\x04",),
+    ".docx": (b"PK\x03\x04",),
+    ".pptx": (b"PK\x03\x04",),
+    ".doc": (OLE_SIGNATURE,),
+    ".ppt": (OLE_SIGNATURE,),
+}
+
+
+def content_matches_extension(content: bytes, ext: str) -> bool:
+    if ext in (".txt", ".md"):
+        if b"\x00" in content[:8192]:
+            return False
+        try:
+            content.decode("utf-8")
+        except UnicodeDecodeError:
+            return False
+        return True
+    return any(content.startswith(sig) for sig in MAGIC_BYTES.get(ext, ()))
+
+
 UPLOAD_ROLES = (RoleName.ADMIN, RoleName.TEACHER, RoleName.DELEGATE, RoleName.STUDENT)
 VALIDATOR_ROLES = (RoleName.ADMIN, RoleName.TEACHER)
 
@@ -159,6 +189,34 @@ async def upload_file_resource(
             detail=f"Le fichier dépasse la taille maximale autorisée ({settings.max_upload_size_mb} Mo).",
         )
 
+    if not content_matches_extension(content, ext):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Le contenu du fichier ne correspond pas à son extension ({ext}).",
+        )
+
+    try:
+        scan = await scan_bytes(content)
+    except AntivirusUnavailable:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="L'analyse antivirus est momentanément indisponible. Réessayez dans quelques minutes.",
+        ) from None
+    if not scan.clean:
+        await record_audit(
+            db,
+            action="resources.upload_infected",
+            target_type="resource",
+            actor_id=current_user.id,
+            details={"ext": ext, "signature": scan.signature},
+            request=request,
+        )
+        await db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Fichier refusé : l'antivirus y a détecté un contenu malveillant.",
+        )
+
     storage_dir = Path(settings.storage_local_path)
     storage_dir.mkdir(parents=True, exist_ok=True)
     stored_filename = f"{uuid.uuid4().hex}{ext}"
@@ -188,7 +246,7 @@ async def upload_file_resource(
         target_type="resource",
         actor_id=current_user.id,
         target_id=resource.id,
-        details={"ext": ext, "size": len(content), "status": val_status},
+        details={"ext": ext, "size": len(content), "status": val_status, "antivirus": not scan.skipped},
         request=request,
     )
     await db.commit()
@@ -252,6 +310,15 @@ async def validate_resource(
     ).scalar_one_or_none()
     if resource is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ressource introuvable.")
+
+    # Matrice RBAC : un enseignant ne valide que les ressources de ses cours ; l'administration valide tout
+    if not validator.has_role(RoleName.ADMIN):
+        taught = (await teaching_of(db, validator)).courses
+        if normalize_label(resource.course_name) not in taught:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Vous ne pouvez valider que les ressources des cours que vous enseignez.",
+            )
 
     resource.validation_status = payload.status.value
     resource.validated_by = validator.id

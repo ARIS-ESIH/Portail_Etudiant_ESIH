@@ -57,6 +57,8 @@ LOGIN_MAX_ATTEMPTS = 5
 LOGIN_WINDOW_SECONDS = 300
 RESET_MAX_ATTEMPTS = 5
 RESET_WINDOW_SECONDS = 600
+REGISTER_MAX_ATTEMPTS = 10
+REGISTER_WINDOW_SECONDS = 3600
 
 
 def _ensure_aware(dt: datetime) -> datetime:
@@ -134,6 +136,15 @@ async def register(
     """Inscription avec adresse institutionnelle vérifiée par lien à usage unique (F1)."""
     settings = get_settings()
     normalized_email = payload.email.strip().lower()
+    reg_ok, reg_retry = rate_limiter.check(
+        f"register:ip:{extract_client_ip(request) or 'unknown'}", REGISTER_MAX_ATTEMPTS, REGISTER_WINDOW_SECONDS
+    )
+    if not reg_ok:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Trop d'inscriptions depuis cette connexion. Réessayez plus tard.",
+            headers={"Retry-After": str(reg_retry)},
+        )
     _check_institutional_email(normalized_email)
 
     try:

@@ -4,13 +4,15 @@ import unicodedata
 from datetime import UTC, date, datetime, timedelta
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import desc, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.rate_limit import rate_limiter
 from app.db.session import get_db
 from app.modules.announcements.models import Announcement, AnnouncementScope, AnnouncementStatus
+from app.modules.audit.service import extract_client_ip
 from app.modules.auth.dependencies import get_optional_current_user
 from app.modules.clubs.models import Club
 from app.modules.events.models import Event
@@ -145,13 +147,29 @@ async def _class_planning(db: AsyncSession, user_promo_id) -> tuple[Promotion | 
     return promo, tt.sort_modules(list(modules))
 
 
+ASSISTANT_MAX_QUESTIONS = 30
+ASSISTANT_WINDOW_SECONDS = 300
+
+
 @router.post("/ask", response_model=AssistantResponse)
 async def ask_assistant(
     payload: AssistantRequest,
+    request: Request,
     current_user: User | None = Depends(get_optional_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> AssistantResponse:
     """Assistant IA du portail ancré strictement sur les données autorisées de l'utilisateur."""
+    # Plafond d'usage (annexe C, point 4) : par compte si connecté, sinon par adresse IP
+    who = f"user:{current_user.id}" if current_user else f"ip:{extract_client_ip(request) or 'unknown'}"
+    allowed, retry_after = rate_limiter.check(
+        f"assistant:{who}", ASSISTANT_MAX_QUESTIONS, ASSISTANT_WINDOW_SECONDS
+    )
+    if not allowed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Vous avez posé beaucoup de questions d'un coup. Patientez un instant avant de recommencer.",
+            headers={"Retry-After": str(retry_after)},
+        )
     q_raw = payload.question.strip()
     q = _normalize(q_raw)
 

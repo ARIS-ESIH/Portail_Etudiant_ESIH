@@ -20,11 +20,46 @@ from app.modules.announcements.schemas import (
 )
 from app.modules.audit.service import record_audit
 from app.modules.auth.dependencies import get_current_user, require_roles, verify_csrf
+from app.modules.clubs.models import Club
+from app.modules.timetable.teaching import teaching_of
 from app.modules.users.models import Promotion, RoleName, User
 
 router = APIRouter(prefix="/announcements", tags=["Annonces officielles"])
 
 PUBLISHER_ROLES = (RoleName.ADMIN, RoleName.TEACHER, RoleName.CLUB_MANAGER, RoleName.DELEGATE)
+
+
+async def _check_publish_rights(
+    db: AsyncSession, user: User, scope: AnnouncementScope, promo_ids: list[uuid.UUID]
+) -> None:
+    """Matrice RBAC « Publier une annonce » : délégué → sa classe ; responsable de club → son club ;
+    enseignant → les classes où il enseigne. Les rôles se cumulent : une seule règle satisfaite suffit."""
+    reasons: list[str] = []
+    if user.has_role(RoleName.DELEGATE):
+        own = user.profile.promotion_id if user.profile else None
+        if own is not None and scope == AnnouncementScope.PROMOTIONS and promo_ids == [own]:
+            return
+        reasons.append("un délégué publie uniquement pour sa propre classe")
+    if user.has_role(RoleName.CLUB_MANAGER):
+        manages_club = (
+            await db.execute(select(Club.id).where(Club.manager_id == user.id).limit(1))
+        ).scalar_one_or_none()
+        if manages_club is not None and scope == AnnouncementScope.CLUB:
+            return
+        reasons.append("un responsable de club publie uniquement des annonces de son club")
+    if user.has_role(RoleName.TEACHER):
+        taught = (await teaching_of(db, user)).promotion_ids
+        if (
+            scope in (AnnouncementScope.PROMOTIONS, AnnouncementScope.COURSE)
+            and promo_ids
+            and set(promo_ids) <= taught
+        ):
+            return
+        reasons.append("un enseignant publie uniquement pour les classes où il enseigne")
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Publication non autorisée : " + " ; ".join(reasons) + ".",
+    )
 
 
 def _to_out(item: Announcement) -> AnnouncementOut:
@@ -108,25 +143,9 @@ async def create_announcement(
 ) -> AnnouncementOut:
     """Publie une annonce (F3 + matrice RBAC Section 4.2)."""
     is_admin = current_user.has_role(RoleName.ADMIN)
-    is_teacher = current_user.has_role(RoleName.TEACHER)
-    is_club = current_user.has_role(RoleName.CLUB_MANAGER)
-    is_delegate_only = current_user.has_role(RoleName.DELEGATE) and not (is_admin or is_teacher or is_club)
-
     target_promo_ids = list(dict.fromkeys(payload.target_promotion_ids))
-
-    # Un délégué ne peut publier que pour sa propre promotion (Section 4.2)
-    if is_delegate_only:
-        user_promo_id = current_user.profile.promotion_id if current_user.profile else None
-        if user_promo_id is None:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Votre profil doit être rattaché à une promotion pour publier en tant que délégué.",
-            )
-        if payload.target_scope != AnnouncementScope.PROMOTIONS or target_promo_ids != [user_promo_id]:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Un délégué ne peut publier une annonce que pour sa propre promotion.",
-            )
+    if not is_admin:
+        await _check_publish_rights(db, current_user, payload.target_scope, target_promo_ids)
 
     if payload.target_scope == AnnouncementScope.PROMOTIONS and not target_promo_ids:
         raise HTTPException(

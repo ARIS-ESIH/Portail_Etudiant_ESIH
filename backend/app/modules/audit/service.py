@@ -6,6 +6,7 @@ from typing import Any
 from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.security import truncate_ip
 from app.modules.audit.models import AuditLog
 
@@ -13,9 +14,14 @@ from app.modules.audit.models import AuditLog
 def extract_client_ip(request: Request | None) -> str | None:
     if request is None:
         return None
+    # X-Forwarded-For n'est lu que derrière un proxy de confiance, et seulement l'entrée ajoutée par ce
+    # proxy (la plus à droite) : les entrées de gauche sont fournies par le client et falsifiables.
+    proxies = get_settings().trusted_proxy_count
     forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    if proxies > 0 and forwarded:
+        hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+        if len(hops) >= proxies:
+            return hops[-proxies]
     return request.client.host if request.client else None
 
 

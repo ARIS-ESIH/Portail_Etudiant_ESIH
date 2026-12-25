@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -8,7 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.modules.auth.dependencies import CSRF_COOKIE_NAME, CSRF_HEADER_NAME
-from app.modules.users.models import RoleName
+from app.modules.timetable.models import CourseModule
+from app.modules.users.models import Program, Promotion, RoleName
 from tests.conftest import create_user_with_role, make_totp_code
 
 
@@ -24,6 +26,17 @@ async def test_resources_upload_security_validation_and_rbac(
 
     await create_user_with_role(db_session, email="etu.res@esih.edu", role_name=RoleName.STUDENT)
     await create_user_with_role(db_session, email="prof.res@esih.edu", role_name=RoleName.TEACHER)
+    # L'enseignant valide uniquement les ressources de ses cours : il enseigne l'Algorithmique
+    prog = Program(code="INFO", label="Sciences Informatiques")
+    db_session.add(prog)
+    await db_session.flush()
+    promo = Promotion(label="L1A", academic_year="2026-2027", program_id=prog.id)
+    db_session.add(promo)
+    await db_session.flush()
+    db_session.add(CourseModule(promotion_id=promo.id, course_code="INF101", course_title="Algorithmique",
+                                teacher_name="Prof.Res", start_date=date(2026, 12, 21), total_hours=30,
+                                slot="morning", intra_mode="exam"))
+    await db_session.commit()
     await create_user_with_role(db_session, email="club.res@esih.edu", role_name=RoleName.CLUB_MANAGER)
 
     # Un responsable de club (sans rôle étudiant/enseignant) ne peut pas déposer de ressource

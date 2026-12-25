@@ -148,3 +148,17 @@ async def test_assistant_routing_notifications_events_resources_profile(
 
     profile = await _ask(client, "Ouvrir mon profil")
     assert any(s["to"] == "/profil" for s in profile["sources"])
+
+
+@pytest.mark.asyncio
+async def test_assistant_usage_cap_returns_429(client: AsyncClient) -> None:
+    """Plafond d'usage de l'assistant (annexe C, point 4) : au-delà, réponse 429 avec un message clair."""
+    from app.modules.assistant.router import ASSISTANT_MAX_QUESTIONS
+
+    for _ in range(ASSISTANT_MAX_QUESTIONS):
+        ok = await client.post("/api/v1/assistant/ask", json={"question": "Mes annonces"})
+        assert ok.status_code == 200
+    blocked = await client.post("/api/v1/assistant/ask", json={"question": "Mes annonces"})
+    assert blocked.status_code == 429
+    assert "Patientez" in blocked.json()["detail"]
+    assert "Retry-After" in blocked.headers
