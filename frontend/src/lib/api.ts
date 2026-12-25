@@ -210,6 +210,28 @@ function getCsrfToken(): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
+/** Message lisible quand l'API ne donne pas de détail exploitable. */
+function errorMessageFor(status: number): string {
+  if (status === 401) return "Veuillez vous connecter pour continuer.";
+  if (status === 403) return "Vous n'avez pas les droits nécessaires pour cette action.";
+  if (status === 404) return "Élément introuvable.";
+  if (status === 413) return "Le fichier est trop volumineux.";
+  if (status === 422) return "Certaines informations saisies sont invalides.";
+  if (status === 429) return "Trop de tentatives. Patientez un instant avant de réessayer.";
+  if (status >= 500) return "Le service est momentanément indisponible. Réessayez dans quelques minutes.";
+  return `Erreur (${status})`;
+}
+
+/**
+ * FastAPI renvoie soit un texte, soit une liste d'erreurs de validation ({ msg, loc }) :
+ * on ne montre jamais d'objet brut (« [object Object] ») à l'utilisateur.
+ */
+function readableDetail(detail: unknown): string | null {
+  if (typeof detail === "string" && detail.trim()) return detail;
+  if (Array.isArray(detail) && detail.length > 0) return "Certaines informations saisies sont invalides.";
+  return null;
+}
+
 export async function apiFetch<T>(
   path: string,
   init: RequestInit = {},
@@ -236,10 +258,10 @@ export async function apiFetch<T>(
   });
 
   if (!response.ok) {
-    let message = `Erreur (${response.status})`;
+    let message = errorMessageFor(response.status);
     try {
-      const body = (await response.json()) as { detail?: string };
-      if (body.detail) message = body.detail;
+      const body = (await response.json()) as { detail?: unknown };
+      message = readableDetail(body.detail) ?? message;
     } catch {
       // Conserver le message par défaut
     }

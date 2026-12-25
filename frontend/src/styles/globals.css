@@ -2455,3 +2455,71 @@ body {
     padding-inline: 0.6rem;
   }
 }
+
+/* Annonces : gestion (modifier, archiver, rétablir) */
+.announcements-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.announcements-toolbar .tabs {
+  margin-bottom: 0;
+}
+
+.announcement-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.announcement-archived {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.checkbox-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.checkbox-field input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--accent);
+}
+
+.checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  border: 0;
+  padding: 0;
+}
+
+.checkbox-group legend {
+  width: 100%;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.88rem;
+}
+
+.btn-danger-text {
+  color: var(--esih-crimson);
+}
+
+:root[data-theme="dark"] .btn-danger-text {
+  color: #f08a9b;
+}
