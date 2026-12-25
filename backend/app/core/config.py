@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     trusted_proxy_count: int = 0
 
     storage_backend: str = "local"
-    storage_local_path: str = "/var/lib/aris-portal/uploads"
+    storage_local_path: str = "./local_uploads"
     max_upload_size_mb: int = 10
     # Antivirus ClamAV (démon clamd). Vide : analyse désactivée (autorisé en local uniquement).
     clamav_host: str = ""

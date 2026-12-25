@@ -54,3 +54,15 @@ def test_sessions_use_fixed_slot_and_class_room() -> None:
     first = service.sessions_for_module(m, "Salle 201")[0]
     assert (first.start_time.hour, first.end_time.hour) == (11, 14)
     assert first.room == "Salle 201"
+
+
+def test_esih_time_zone_follows_haiti_daylight_saving() -> None:
+    """Fuseau réel (pas un décalage fixe) : indispensable sous Windows, où tzdata fournit la base des fuseaux."""
+    from datetime import UTC, datetime, timedelta
+
+    from app.modules.timetable.service import ESIH_TZ
+
+    winter = datetime(2027, 1, 15, 12, tzinfo=UTC).astimezone(ESIH_TZ)
+    summer = datetime(2027, 7, 15, 12, tzinfo=UTC).astimezone(ESIH_TZ)
+    assert winter.utcoffset() == timedelta(hours=-5)
+    assert summer.utcoffset() == timedelta(hours=-4)

@@ -26,6 +26,7 @@ services:
       # Derrière Caddy : seule l'adresse ajoutée par le proxy est prise en compte (limitation de débit)
       TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:-1}
       CLAMAV_HOST: ${CLAMAV_HOST:-clamav}
+      STORAGE_LOCAL_PATH: /var/lib/aris-portal/uploads
     volumes:
       - uploads_data:/var/lib/aris-portal/uploads
     ports:

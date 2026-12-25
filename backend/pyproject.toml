@@ -16,6 +16,7 @@ dependencies = [
     "pyjwt>=2.10.0",
     "pyotp>=2.9.0",
     "python-multipart>=0.0.17",
+    "tzdata>=2024.1",
 ]
 
 [dependency-groups]

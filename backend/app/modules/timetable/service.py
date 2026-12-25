@@ -15,16 +15,14 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from app.modules.timetable.models import CourseModule, IntraMode, ModuleSlot
 
-try:
-    from zoneinfo import ZoneInfo
-
-    ESIH_TZ: timezone | ZoneInfo = ZoneInfo("America/Port-au-Prince")
-except Exception:  # pragma: no cover - environnement sans base tzdata
-    ESIH_TZ = timezone(timedelta(hours=-5))
+# Haïti applique l'heure d'été (UTC−4 de mars à novembre, UTC−5 sinon) : un décalage fixe serait faux une
+# partie de l'année. Le paquet « tzdata » fournit la base des fuseaux là où le système ne l'a pas (Windows).
+ESIH_TZ = ZoneInfo("America/Port-au-Prince")
 
 HOURS_PER_DAY = 3
 DAY_START = time(8, 0)

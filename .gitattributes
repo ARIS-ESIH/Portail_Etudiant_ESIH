@@ -1,0 +1,18 @@
+# Fins de ligne : texte normalisé en LF dans le dépôt, quel que soit le système (Windows, macOS, Linux).
+* text=auto
+
+# Toujours LF, même sous Windows : ces fichiers sont exécutés dans des conteneurs Linux.
+*.sh text eol=lf
+*Dockerfile text eol=lf
+*.Dockerfile text eol=lf
+infra/caddy/Caddyfile text eol=lf
+infra/*.conf text eol=lf
+
+# Fichiers binaires : jamais convertis
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
+*.pdf binary

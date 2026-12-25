@@ -86,3 +86,39 @@ jobs:
       - name: Audit de sécurité des dépendances (npm audit)
         run: npm audit --audit-level=high
 
+
+  windows:
+    # Les membres de l'équipe travaillent aussi sous Windows : on vérifie que le projet s'y installe et s'y lance
+    name: Windows (installation locale, tests, build)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Configuration locale par défaut (.env.example)
+        run: Copy-Item .env.example .env
+
+      - name: Backend — dépendances et tests
+        working-directory: backend
+        run: |
+          uv sync --dev
+          uv run pytest -q
+
+      - name: Backend — migrations et données de démonstration (SQLite, comme en local)
+        working-directory: backend
+        run: |
+          uv run alembic upgrade head
+          uv run python -m app.db.seed_demo
+
+      - name: Frontend — installation et build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build

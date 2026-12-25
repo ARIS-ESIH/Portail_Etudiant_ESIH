@@ -21,17 +21,37 @@ Point d'entrée unique, léger, sécurisé et fiable pour la vie universitaire �
 
 *(Le dossier `ai/` sera ajouté à partir de la V2 pour l'assistant IA RAG.)*
 
-## Lancer le projet en local (aperçu identique en 2 minutes)
+## Lancer le projet en local (Windows, macOS, Linux)
+
+### 0. Prérequis (une seule fois)
+
+| Outil | Windows (PowerShell) | macOS / Linux |
+| :--- | :--- | :--- |
+| Git | [git-scm.com](https://git-scm.com/download/win) | déjà installé ou via le gestionnaire de paquets |
+| uv (gère Python tout seul) | `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 \| iex"` | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| Node.js 22 LTS | installateur sur [nodejs.org](https://nodejs.org/) | [nodejs.org](https://nodejs.org/) ou nvm |
+
+Pas besoin d'installer Python ni PostgreSQL : uv télécharge la bonne version de Python, et la configuration
+locale utilise SQLite. Après l'installation de uv ou de Node.js, **fermer et rouvrir le terminal**.
 
 ### 1. Préparer la configuration
 
 ```bash
+# macOS / Linux
 cp .env.example .env
 ```
 
-> **Sans PostgreSQL local :** dans `.env`, remplace `DATABASE_URL=...` par `DATABASE_URL=sqlite+aiosqlite:///./aris_local.db` et `STORAGE_LOCAL_PATH=./local_uploads`.
+```powershell
+# Windows (PowerShell)
+Copy-Item .env.example .env
+```
+
+Les valeurs par défaut fonctionnent telles quelles en local (base SQLite `backend/aris_local.db`, fichiers
+téléversés dans `backend/local_uploads`).
 
 ### 2. Lancer le Backend (FastAPI — port `8000`)
+
+Identique sous Windows (PowerShell) et macOS/Linux :
 
 ```bash
 cd backend
@@ -51,7 +71,15 @@ npm install
 npm run dev
 ```
 
-*(Si votre réseau bloque IPv6 sur npm, préfixez `npm install` par `NODE_OPTIONS="--dns-result-order=ipv4first --no-network-family-autoselection"`.)*
+**Sous Windows, si PowerShell refuse de lancer `npm`** (« l'exécution de scripts est désactivée sur ce
+système »), autoriser les scripts pour votre compte uniquement, une seule fois :
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+*(Si votre réseau bloque IPv6 sur npm : `NODE_OPTIONS="--dns-result-order=ipv4first" npm install` sous
+macOS/Linux, ou `$env:NODE_OPTIONS="--dns-result-order=ipv4first"; npm install` sous PowerShell.)*
 
 ### 4. Accéder au portail
 
@@ -82,7 +110,15 @@ authentification (2FA), et chaque membre de l'équipe crée le sien sur sa machi
    ```
 
    L'adresse doit finir par `@esih.edu`, mais elle n'a pas besoin d'exister : en local, aucun courriel n'est
-   envoyé. Le script demande un mot de passe (10 caractères minimum), puis affiche une **clé 2FA**.
+   envoyé. Le script demande un mot de passe (10 caractères minimum, il ne s'affiche pas pendant la saisie),
+   puis affiche une **clé 2FA**.
+
+   Sous Windows, lancer cette commande dans **PowerShell** ou l'invite de commandes : dans Git Bash, la saisie
+   masquée du mot de passe ne fonctionne pas. On peut aussi fournir le mot de passe par une variable :
+
+   ```powershell
+   $env:ARIS_ADMIN_PASSWORD="VotreMotDePasse#2027"; uv run python -m app.cli.create_admin --email prenom.admin@esih.edu --name "Prénom (admin)"
+   ```
 
 2. Ajouter cette clé dans une application d'authentification sur son téléphone (Google Authenticator, Aegis,
    2FAS, Microsoft Authenticator… : « Saisir une clé de configuration »).
@@ -126,7 +162,7 @@ uv run ruff check app tests
 uv run pytest -v
 
 # Frontend : vérification TypeScript + build de production
-cd frontend
+cd ../frontend
 npm run typecheck
 npm run build
 ```
