@@ -69,6 +69,16 @@ npm run dev
 Le jeu de démonstration crée les classes L1A, L1B, L2, L3 et L4 (Master 1) avec leur salle, et un planning
 intensif positionné autour de la date du jour.
 
+**Administrateur :** il n'y a pas de compte admin de démonstration, car un administrateur doit avoir la double
+authentification. Créez-le (avec sa 2FA) par :
+
+```bash
+cd backend
+uv run python -m app.cli.create_admin --email admin.demo@esih.edu --name "Administration ESIH"
+```
+
+Ajoutez la clé affichée dans une application d'authentification, puis connectez-vous avec le code à 6 chiffres.
+
 ## Emploi du temps intensif
 
 Chaque classe a une salle attitrée. Une matière occupe un créneau fixe (8 h – 11 h ou 11 h – 14 h) pendant
@@ -105,12 +115,17 @@ cp .env.example .env
 docker compose up --build
 ```
 
+Pour la production (HTTPS, antivirus, sauvegardes chiffrées, premier administrateur), suivre le guide
+[Mise en production et exploitation](docs/exploitation.md).
+
 ## Documentation du projet
 
 - [Analyse & Cahier des charges V1](docs/v1-specifications.md)
 - [Modèle de données & Matrice RBAC (V1)](docs/data-model-and-rbac.md)
 - [Modèle de menaces & Inventaire des données personnelles](docs/security/threat-model-and-privacy.md)
 - [Liste de contrôle de sécurité V1 (Annexe C)](docs/security/security-checklist-v1.md)
+- [Mise en production et exploitation](docs/exploitation.md)
+- [Pilote V1 : protocole, questionnaire, modèle de rapport](docs/pilote-v1/protocole.md)
 - [Journal des décisions (ADR)](docs/decisions/README.md)
 - [Conventions Git, code & Définition de « terminé »](docs/contributing.md)
 - [Feuille de route V2 / V3](docs/roadmap-v2-v3.md) et [répartition des tâches de la V2](docs/plan-v2.md)

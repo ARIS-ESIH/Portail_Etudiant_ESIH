@@ -57,3 +57,14 @@ Pour protéger la date limite du 31 mars 2027, les éléments suivants sont **st
 5. Les 12 points V1 de la liste de contrôle de sécurité (Annexe C) sont tous passés.
 6. Le pilote de 50 étudiants est réalisé, avec une enquête de satisfaction (cible ≥ 4/5) et une liste priorisée de corrections.
 
+
+### Suivi des critères de sortie (revue du 2026-12-25)
+
+| # | État | Preuve |
+| :-: | :--- | :--- |
+| 1 | ✅ Vérifié en local de bout en bout (inscription, confirmation, connexion). Sur le serveur : à confirmer avec un vrai envoi de courriel | Parcours testé dans le navigateur ; [exploitation.md](exploitation.md#6-vérifications-avant-le-pilote) |
+| 2 | ✅ | `test_announcements_promotion_targeting_and_delegate_rbac`, `test_rbac_matrix` ; scénario navigateur (une annonce L2 invisible pour un étudiant de L1A) |
+| 3 | ✅ | `test_timetable_csv_import_and_student_view` ; affichage vérifié à l'écran |
+| 4 | ✅ Premier administrateur créé par `app.cli.create_admin` ; annonces créées, modifiées, archivées et rétablies depuis l'interface ; journal d'audit consultable | `test_create_admin` ; scénario navigateur avec 2FA |
+| 5 | ✅ côté code et tests ; les cases « serveur » restent à cocher après installation | [Annexe C](security/security-checklist-v1.md) |
+| 6 | ⏳ À réaliser avec les étudiants | [Kit du pilote](pilote-v1/protocole.md) |
