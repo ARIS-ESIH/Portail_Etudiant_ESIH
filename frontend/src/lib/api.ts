@@ -232,30 +232,46 @@ function readableDetail(detail: unknown): string | null {
   return null;
 }
 
-export async function apiFetch<T>(
-  path: string,
-  init: RequestInit = {},
-): Promise<T> {
-  const method = (init.method ?? "GET").toUpperCase();
+/*
+ * Le jeton d'accès vit 15 minutes ; le jeton de renouvellement, 7 jours. Quand l'API répond 401, on
+ * renouvelle la session une seule fois (les requêtes simultanées partagent le même renouvellement), puis
+ * on rejoue la requête. Sans cela, l'utilisateur serait déconnecté au bout de 15 minutes.
+ */
+let refreshInFlight: Promise<boolean> | null = null;
+
+function renewSession(): Promise<boolean> {
+  refreshInFlight ??= fetch(`${API_BASE_URL}/auth/refresh`, { method: "POST", credentials: "include" })
+    .then((r) => r.ok)
+    .catch(() => false)
+    .finally(() => {
+      refreshInFlight = null;
+    });
+  return refreshInFlight;
+}
+
+function sendRequest(path: string, init: RequestInit, method: string): Promise<Response> {
   const isFormData = init.body instanceof FormData;
   const headers: Record<string, string> = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(init.headers as Record<string, string> | undefined),
   };
-
   if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
-    const csrf = getCsrfToken();
-    if (csrf) {
-      headers["X-CSRF-Token"] = csrf;
-    }
+    const csrf = getCsrfToken(); // relu à chaque envoi : le renouvellement le remplace
+    if (csrf) headers["X-CSRF-Token"] = csrf;
   }
+  return fetch(`${API_BASE_URL}${path}`, { ...init, method, credentials: "include", headers });
+}
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    method,
-    credentials: "include",
-    headers,
-  });
+export async function apiFetch<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const method = (init.method ?? "GET").toUpperCase();
+  let response = await sendRequest(path, init, method);
+
+  if (response.status === 401 && !path.startsWith("/auth/") && (await renewSession())) {
+    response = await sendRequest(path, init, method);
+  }
 
   if (!response.ok) {
     let message = errorMessageFor(response.status);
